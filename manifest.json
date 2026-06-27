@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "YTM Tools",
+  "version": "0.4.0",
+  "description": "Personal tools for YouTube Music.",
+  "permissions": [
+    "storage"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://music.youtube.com/*"
+      ],
+      "js": [
+        "dist/content.js"
+      ],
+      "css": [
+        "styles.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

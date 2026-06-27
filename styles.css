@@ -1,0 +1,4128 @@
+/* ================================================================
+   BLOCK 01 — ROOT VARIABLES
+   ================================================================ */
+
+:root {
+  --ytm-tools-panel-width: 800px;
+  --ytm-tools-nav-width: 156px;
+
+  --ytm-tools-bg:
+    rgba(14, 14, 16, 0.985);
+
+  --ytm-tools-bg-secondary:
+    rgba(20, 20, 23, 0.98);
+
+  --ytm-tools-surface:
+    rgba(255, 255, 255, 0.055);
+
+  --ytm-tools-surface-hover:
+    rgba(255, 255, 255, 0.095);
+
+  --ytm-tools-surface-active:
+    rgba(255, 255, 255, 0.13);
+
+  --ytm-tools-border:
+    rgba(255, 255, 255, 0.1);
+
+  --ytm-tools-border-strong:
+    rgba(255, 255, 255, 0.16);
+
+  --ytm-tools-text:
+    rgba(255, 255, 255, 0.95);
+
+  --ytm-tools-text-soft:
+    rgba(255, 255, 255, 0.78);
+
+  --ytm-tools-muted:
+    rgba(255, 255, 255, 0.57);
+
+  --ytm-tools-muted-soft:
+    rgba(255, 255, 255, 0.4);
+
+  --ytm-tools-accent:
+    #ff2851;
+
+  --ytm-tools-accent-hover:
+    #ff4265;
+
+  --ytm-tools-success:
+    rgba(135, 232, 164, 0.95);
+
+  --ytm-tools-error:
+    #ff9aab;
+
+  --ytm-tools-radius-small:
+    10px;
+
+  --ytm-tools-radius-medium:
+    14px;
+
+  --ytm-tools-radius-large:
+    18px;
+
+  --ytm-tools-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.48);
+
+  --ytm-tools-transition:
+    160ms ease;
+}
+
+
+/* ================================================================
+   BLOCK 02 — ROOT CONTAINER
+   ================================================================ */
+
+#ytm-tools-root {
+  font-family:
+    Roboto,
+    Arial,
+    sans-serif;
+
+  font-size: 15px;
+  line-height: 1.4;
+
+  color:
+    var(--ytm-tools-text);
+}
+
+#ytm-tools-root *,
+#ytm-tools-root *::before,
+#ytm-tools-root *::after {
+  box-sizing: border-box;
+}
+
+
+/* ================================================================
+   BLOCK 03 — LAUNCHER BUTTON
+   ================================================================ */
+
+.ytm-tools-launcher {
+  position: fixed;
+  top: 78px;
+  right: 22px;
+
+  z-index: 10020;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  min-height: 46px;
+
+  padding:
+    8px 16px 8px 8px;
+
+  color:
+    var(--ytm-tools-text);
+
+  font: inherit;
+
+  cursor: pointer;
+
+  background:
+    rgba(20, 20, 22, 0.96);
+
+  border:
+    1px solid
+    var(--ytm-tools-border);
+
+  border-radius: 999px;
+
+  box-shadow:
+    0 12px 34px
+    rgba(0, 0, 0, 0.34);
+
+  transition:
+    background-color
+      var(--ytm-tools-transition),
+    border-color
+      var(--ytm-tools-transition),
+    transform
+      var(--ytm-tools-transition);
+}
+
+.ytm-tools-launcher:hover {
+  background:
+    rgba(36, 36, 40, 0.99);
+
+  border-color:
+    var(--ytm-tools-border-strong);
+
+  transform:
+    translateY(-1px);
+}
+
+.ytm-tools-launcher:active {
+  transform:
+    translateY(0);
+}
+
+.ytm-tools-launcher:focus-visible {
+  outline:
+    2px solid
+    rgba(255, 255, 255, 0.8);
+
+  outline-offset: 3px;
+}
+
+.ytm-tools-launcher__icon {
+  display: grid;
+  place-items: center;
+
+  width: 30px;
+  height: 30px;
+
+  flex: 0 0 auto;
+
+  color: #fff;
+
+  font-size: 11px;
+  font-weight: 800;
+
+  background:
+    var(--ytm-tools-accent);
+
+  border-radius: 50%;
+}
+
+.ytm-tools-launcher__label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+
+/* ================================================================
+   BLOCK 04 — PAGE OVERLAY
+   ================================================================ */
+
+.ytm-tools-overlay {
+  position: fixed;
+  inset: 0;
+
+  z-index: 10030;
+
+  visibility: hidden;
+
+  opacity: 0;
+
+  pointer-events: none;
+
+  background:
+    rgba(0, 0, 0, 0.52);
+
+  backdrop-filter:
+    blur(3px);
+
+  transition:
+    opacity
+      var(--ytm-tools-transition),
+    visibility
+      var(--ytm-tools-transition);
+}
+
+#ytm-tools-root.is-open
+.ytm-tools-overlay {
+  visibility: visible;
+
+  opacity: 1;
+
+  pointer-events: auto;
+}
+
+
+/* ================================================================
+   BLOCK 05 — MAIN PANEL
+   ================================================================ */
+
+.ytm-tools-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+
+  z-index: 10040;
+
+  display: flex;
+  flex-direction: column;
+
+  width:
+    min(
+      var(--ytm-tools-panel-width),
+      96vw
+    );
+
+  color:
+    var(--ytm-tools-text);
+
+  background:
+    var(--ytm-tools-bg);
+
+  border-left:
+    1px solid
+    var(--ytm-tools-border);
+
+  box-shadow:
+    var(--ytm-tools-shadow);
+
+  transform:
+    translateX(105%);
+
+  transition:
+    transform
+      180ms ease;
+}
+
+#ytm-tools-root.is-open
+.ytm-tools-panel {
+  transform:
+    translateX(0);
+}
+
+
+/* ================================================================
+   BLOCK 06 — PANEL HEADER
+   ================================================================ */
+
+.ytm-tools-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+
+  min-height: 88px;
+
+  padding:
+    18px 22px;
+
+  background:
+    rgba(255, 255, 255, 0.012);
+
+  border-bottom:
+    1px solid
+    var(--ytm-tools-border);
+}
+
+.ytm-tools-panel__header > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ytm-tools-panel__header strong {
+  overflow: hidden;
+
+  font-size: 25px;
+  line-height: 1.15;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ytm-tools-panel__eyebrow,
+.ytm-tools-view__eyebrow {
+  color:
+    var(--ytm-tools-muted);
+
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+
+  text-transform: uppercase;
+}
+
+.ytm-tools-panel__close {
+  display: grid;
+  place-items: center;
+
+  width: 44px;
+  height: 44px;
+
+  flex: 0 0 auto;
+
+  padding: 0;
+
+  color:
+    var(--ytm-tools-text);
+
+  font: inherit;
+  font-size: 32px;
+  line-height: 1;
+
+  cursor: pointer;
+
+  background:
+    transparent;
+
+  border: 0;
+
+  border-radius:
+    12px;
+
+  transition:
+    background-color
+      var(--ytm-tools-transition),
+    color
+      var(--ytm-tools-transition);
+}
+
+.ytm-tools-panel__close:hover {
+  background:
+    var(--ytm-tools-surface-hover);
+}
+
+.ytm-tools-panel__close:focus-visible {
+  outline:
+    2px solid
+    rgba(255, 255, 255, 0.8);
+
+  outline-offset: 2px;
+}
+
+
+/* ================================================================
+   BLOCK 07 — PANEL BODY LAYOUT
+   ================================================================ */
+
+.ytm-tools-panel__body {
+  display: grid;
+
+  grid-template-columns:
+    var(--ytm-tools-nav-width)
+    minmax(0, 1fr);
+
+  flex: 1;
+
+  min-height: 0;
+}
+
+
+/* ================================================================
+   BLOCK 08 — PANEL NAVIGATION
+   ================================================================ */
+
+.ytm-tools-panel__navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+
+  min-width: 0;
+
+  padding:
+    16px 10px;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  background:
+    rgba(255, 255, 255, 0.012);
+
+  border-right:
+    1px solid
+    var(--ytm-tools-border);
+
+  scrollbar-width: thin;
+
+  scrollbar-color:
+    rgba(255, 255, 255, 0.18)
+    transparent;
+}
+
+.ytm-tools-panel__navigation::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ytm-tools-panel__navigation::-webkit-scrollbar-track {
+  background:
+    transparent;
+}
+
+.ytm-tools-panel__navigation::-webkit-scrollbar-thumb {
+  background:
+    rgba(255, 255, 255, 0.18);
+
+  border-radius:
+    999px;
+}
+
+.ytm-tools-panel__nav-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+
+  width: 100%;
+  min-height: 72px;
+
+  padding:
+    12px;
+
+  color:
+    var(--ytm-tools-muted);
+
+  font: inherit;
+  text-align: left;
+
+  cursor: pointer;
+
+  background:
+    transparent;
+
+  border:
+    1px solid
+    transparent;
+
+  border-radius:
+    13px;
+
+  transition:
+    color
+      var(--ytm-tools-transition),
+    background-color
+      var(--ytm-tools-transition),
+    border-color
+      var(--ytm-tools-transition);
+}
+
+.ytm-tools-panel__nav-button span {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.ytm-tools-panel__nav-button strong {
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.ytm-tools-panel__nav-button:hover {
+  color:
+    var(--ytm-tools-text);
+
+  background:
+    var(--ytm-tools-surface);
+}
+
+.ytm-tools-panel__nav-button.is-active {
+  color:
+    var(--ytm-tools-text);
+
+  background:
+    var(--ytm-tools-surface-active);
+
+  border-color:
+    var(--ytm-tools-border);
+}
+
+.ytm-tools-panel__nav-button:focus-visible {
+  outline:
+    2px solid
+    rgba(255, 255, 255, 0.7);
+
+  outline-offset: 2px;
+}
+
+
+/* ================================================================
+   BLOCK 09 — PANEL CONTENT AREA
+   ================================================================ */
+
+.ytm-tools-panel__content {
+  min-width: 0;
+
+  padding:
+    28px;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  scrollbar-width: thin;
+
+  scrollbar-color:
+    rgba(255, 255, 255, 0.18)
+    transparent;
+}
+
+.ytm-tools-panel__content::-webkit-scrollbar {
+  width: 7px;
+}
+
+.ytm-tools-panel__content::-webkit-scrollbar-track {
+  background:
+    transparent;
+}
+
+.ytm-tools-panel__content::-webkit-scrollbar-thumb {
+  background:
+    rgba(255, 255, 255, 0.18);
+
+  border-radius:
+    999px;
+}
+
+
+/* ================================================================
+   BLOCK 10 — COMMON VIEW LAYOUT
+   ================================================================ */
+
+.ytm-tools-view {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  min-width: 0;
+}
+
+.ytm-tools-view__header {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ytm-tools-view__header h2 {
+  margin: 0;
+
+  color:
+    var(--ytm-tools-text);
+
+  font-size: 31px;
+  line-height: 1.15;
+}
+
+.ytm-tools-view__header p {
+  max-width: 520px;
+
+  margin: 0;
+
+  color:
+    var(--ytm-tools-muted);
+
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.ytm-tools-section-title {
+  margin:
+    4px 0 -10px;
+
+  color:
+    var(--ytm-tools-text);
+
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+
+/* ================================================================
+   BLOCK 11 — DASHBOARD NOW PLAYING
+   ================================================================ */
+
+.ytm-tools-now-playing {
+  display: grid;
+
+  grid-template-columns:
+    78px minmax(0, 1fr);
+
+  gap: 16px;
+  align-items: center;
+
+  padding:
+    16px;
+
+  background:
+    var(--ytm-tools-surface);
+
+  border:
+    1px solid
+    var(--ytm-tools-border);
+
+  border-radius:
+    16px;
+}
+
+.ytm-tools-now-playing__artwork {
+  display: grid;
+  place-items: center;
+
+  width: 78px;
+  height: 78px;
+
+  overflow: hidden;
+
+  color:
+    var(--ytm-tools-muted);
+
+  font-size: 28px;
+
+  background:
+    rgba(255, 255, 255, 0.08);
+
+  border-radius:
+    12px;
+}
+
+.ytm-tools-now-playing__artwork img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+}
+
+.ytm-tools-now-playing__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ytm-tools-now-playing__text small,
+.ytm-tools-now-playing__text span {
+  color:
+    var(--ytm-tools-muted);
+}
+
+.ytm-tools-now-playing__text strong {
+  overflow: hidden;
+
+  color:
+    var(--ytm-tools-text);
+
+  font-size: 17px;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ytm-tools-now-playing__text span {
+  overflow: hidden;
+
+  font-size: 14px;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* ================================================================
+   BLOCK 12 — DASHBOARD FEATURE LIST
+   ================================================================ */
+
+.ytm-tools-feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ytm-tools-feature-list > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  padding:
+    16px;
+
+  background:
+    var(--ytm-tools-surface);
+
+  border:
+    1px solid
+    var(--ytm-tools-border);
+
+  border-radius:
+    13px;
+}
+
+.ytm-tools-feature-list strong {
+  color:
+    var(--ytm-tools-text);
+
+  font-size: 15px;
+}
+
+.ytm-tools-feature-list span {
+  color:
+    var(--ytm-tools-muted);
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+
+/* ================================================================
+   BLOCK 13 — STATISTICS CARDS
+   ================================================================ */
+
+.ytm-tools-card-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      3,
+      minmax(0, 1fr)
+    );
+
+  gap: 10px;
+}
+
+.ytm-tools-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  min-width: 0;
+
+  padding:
+    16px;
+
+  background:
+    var(--ytm-tools-surface);
+
+  border:
+    1px solid
+    var(--ytm-tools-border);
+
+  border-radius:
+    13px;
+}
+
+.ytm-tools-card span {
+  color:
+    var(--ytm-tools-muted);
+
+  font-size: 12px;
+}
+
+.ytm-tools-card strong {
+  overflow: hidden;
+
+  color:
+    var(--ytm-tools-text);
+
+  font-size: 21px;
+
+  text-overflow: ellipsis;
+}
+
+
+/* ================================================================
+   BLOCK 14 — COMMON SETTING ROW
+   ================================================================ */
+
+.ytm-tools-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+
+  padding:
+    16px;
+
+  color:
+    var(--ytm-tools-text);
+
+  background:
+    var(--ytm-tools-surface);
+
+  border:
+    1px solid
+    var(--ytm-tools-border);
+
+  border-radius:
+    13px;
+}
+
+.ytm-tools-setting-row > span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ytm-tools-setting-row strong {
+  font-size: 15px;
+}
+
+.ytm-tools-setting-row small {
+  color:
+    var(--ytm-tools-muted);
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ytm-tools-setting-row input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+
+  flex: 0 0 auto;
+
+  accent-color:
+    var(--ytm-tools-accent);
+}
+
+
+/* ================================================================
+   BLOCK 15 — COMMON BUTTONS
+   ================================================================ */
+
+.ytm-tools-button {
+  min-height: 48px;
+
+  padding:
+    10px 17px;
+
+  color:
+    var(--ytm-tools-text);
+
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  border:
+    1px solid
+    var(--ytm-tools-border);
+
+  border-radius:
+    11px;
+
+  transition:
+    background-color
+      var(--ytm-tools-transition),
+    border-color
+      var(--ytm-tools-transition),
+    filter
+      var(--ytm-tools-transition),
+    opacity
+      var(--ytm-tools-transition);
+}
+
+.ytm-tools-button:focus-visible {
+  outline:
+    2px solid
+    rgba(255, 255, 255, 0.8);
+
+  outline-offset: 3px;
+}
+
+.ytm-tools-button:disabled {
+  cursor: wait;
+
+  opacity: 0.62;
+}
+
+.ytm-tools-button--primary {
+  color: #fff;
+
+  background:
+    var(--ytm-tools-accent);
+
+  border-color:
+    var(--ytm-tools-accent);
+}
+
+.ytm-tools-button--primary:hover:not(:disabled) {
+  background:
+    var(--ytm-tools-accent-hover);
+
+  border-color:
+    var(--ytm-tools-accent-hover);
+}
+
+.ytm-tools-button--danger {
+  margin-top: 4px;
+
+  color:
+    #ffb5c3;
+
+  background:
+    rgba(255, 40, 81, 0.09);
+
+  border-color:
+    rgba(255, 40, 81, 0.25);
+}
+
+.ytm-tools-button--danger:hover:not(:disabled) {
+  background:
+    rgba(255, 40, 81, 0.16);
+}
+
+
+/* ================================================================
+   BLOCK 16 — COMMON PLACEHOLDER
+   ================================================================ */
+
+.ytm-tools-placeholder {
+  padding:
+    17px;
+
+  color:
+    var(--ytm-tools-muted);
+
+  font-size: 13px;
+  line-height: 1.55;
+
+  background:
+    rgba(255, 255, 255, 0.025);
+
+  border:
+    1px dashed
+    var(--ytm-tools-border);
+
+  border-radius:
+    13px;
+}
+
+
+/* ================================================================
+   BLOCK 17 — SLEEP TIMER STATUS
+   ================================================================ */
+
+.ytm-tools-timer-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+
+  padding:
+    22px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 40, 81, 0.13),
+      rgba(255, 255, 255, 0.045)
+    );
+
+  border:
+    1px solid
+    rgba(255, 40, 81, 0.22);
+
+  border-radius:
+    17px;
+}
+
+.ytm-tools-timer-status.is-active {
+  border-color:
+    rgba(255, 40, 81, 0.38);
+}
+
+.ytm-tools-timer-status__label {
+  color:
+    var(--ytm-tools-muted);
+
+  font-size: 13px;
+}
+
+.ytm-tools-timer-status__countdown {
+  color:
+    var(--ytm-tools-text);
+
+  font-size: 43px;
+  line-height: 1;
+  letter-spacing: 0.03em;
+}
+
+.ytm-tools-timer-status__description {
+  margin: 0;
+
+  color:
+    var(--ytm-tools-muted);
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+
+/* ================================================================
+   BLOCK 18 — SLEEP TIMER PRESETS
+   ================================================================ */
+
+.ytm-tools-timer-options {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      3,
+      minmax(0, 1fr)
+    );
+
+  gap: 10px;
+}
+
+.ytm-tools-timer-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+
+  min-height: 74px;
+
+  padding:
+    14px;
+
+  color:
+    var(--ytm-tools-text);
+
+  font: inherit;
+
+  cursor: pointer;
+
+  background:
+    var(--ytm-tools-surface);
+
+  border:
+    1px solid
+    var(--ytm-tools-border);
+
+  border-radius:
+    13px;
+
+  transition:
+    background-color
+      var(--ytm-tools-transition),
+    border-color
+      var(--ytm-tools-transition),
+    transform
+      var(--ytm-tools-transition);
+}
+
+.ytm-tools-timer-option:hover {
+  background:
+    var(--ytm-tools-surface-hover);
+
+  border-color:
+    var(--ytm-tools-border-strong);
+
+  transform:
+    translateY(-1px);
+}
+
+.ytm-tools-timer-option strong {
+  font-size: 21px;
+}
+
+.ytm-tools-timer-option span {
+  color:
+    var(--ytm-tools-muted);
+
+  font-size: 12px;
+}
+
+
+/* ================================================================
+   BLOCK 19 — SLEEP TIMER CUSTOM FORM
+   ================================================================ */
+
+.ytm-tools-custom-timer {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    auto;
+
+  gap: 12px;
+  align-items: end;
+}
+
+.ytm-tools-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ytm-tools-input-group span {
+  color:
+    var(--ytm-tools-muted);
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ytm-tools-input-group input {
+  width: 100%;
+  min-height: 48px;
+
+  padding:
+    10px 13px;
+
+  color:
+    var(--ytm-tools-text);
+
+  font: inherit;
+  font-size: 16px;
+
+  background:
+    var(--ytm-tools-surface);
+
+  border:
+    1px solid
+    var(--ytm-tools-border);
+
+  border-radius:
+    11px;
+
+  outline: none;
+
+  transition:
+    border-color
+      var(--ytm-tools-transition),
+    box-shadow
+      var(--ytm-tools-transition);
+}
+
+.ytm-tools-input-group input:focus {
+  border-color:
+    rgba(255, 40, 81, 0.72);
+
+  box-shadow:
+    0 0 0 3px
+    rgba(255, 40, 81, 0.14);
+}
+
+.ytm-tools-validation-message {
+  grid-column:
+    1 / -1;
+
+  min-height: 18px;
+
+  margin: 0;
+
+  color:
+    var(--ytm-tools-error);
+
+  font-size: 12px;
+}
+
+
+/* ================================================================
+   BLOCK 20 — SMART SKIP MAIN LAYOUT
+   ================================================================ */
+
+.ytm-tools-smart-skip-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+
+/* ================================================================
+   BLOCK 21 — SMART SKIP RULE SECTIONS
+   ================================================================ */
+
+.ytm-tools-rule-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  padding:
+    18px;
+
+  background:
+    rgba(255, 255, 255, 0.035);
+
+  border:
+    1px solid
+    var(--ytm-tools-border);
+
+  border-radius:
+    16px;
+}
+
+.ytm-tools-rule-section__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+
+  padding-bottom:
+    14px;
+
+  border-bottom:
+    1px solid
+    rgba(255, 255, 255, 0.07);
+}
+
+.ytm-tools-rule-section__header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ytm-tools-rule-section__eyebrow {
+  color:
+    var(--ytm-tools-accent);
+
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+
+  text-transform: uppercase;
+}
+
+.ytm-tools-rule-section__header h3 {
+  margin: 0;
+
+  color:
+    var(--ytm-tools-text);
+
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.ytm-tools-rule-section__header p {
+  max-width: 430px;
+
+  margin: 0;
+
+  color:
+    var(--ytm-tools-muted);
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+
+/* ================================================================
+   BLOCK 22 — SMART SKIP RULE GRIDS
+   ================================================================ */
+
+.ytm-tools-rule-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      2,
+      minmax(0, 1fr)
+    );
+
+  gap: 12px;
+}
+
+.ytm-tools-rule-grid--duration {
+  align-items: stretch;
+}
+
+
+/* ================================================================
+   BLOCK 23 — SMART SKIP RULE FIELDS
+   ================================================================ */
+
+.ytm-tools-rule-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+
+  min-width: 0;
+
+  padding:
+    14px;
+
+  background:
+    rgba(0, 0, 0, 0.17);
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.07);
+
+  border-radius:
+    13px;
+}
+
+.ytm-tools-rule-field__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ytm-tools-rule-field__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ytm-tools-rule-field strong {
+  color:
+    var(--ytm-tools-text);
+
+  font-size: 14px;
+}
+
+.ytm-tools-rule-field small,
+.ytm-tools-rule-field__hint {
+  color:
+    var(--ytm-tools-muted);
+
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.ytm-tools-rule-count {
+  flex: 0 0 auto;
+
+  padding:
+    4px 8px;
+
+  color:
+    rgba(255, 255, 255, 0.68);
+
+  font-size: 10px;
+  font-weight: 700;
+
+  background:
+    rgba(255, 255, 255, 0.07);
+
+  border-radius:
+    999px;
+}
+
+.ytm-tools-rule-field textarea,
+.ytm-tools-rule-field input {
+  width: 100%;
+
+  padding:
+    11px 12px;
+
+  color:
+    var(--ytm-tools-text);
+
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+
+  background:
+    rgba(0, 0, 0, 0.28);
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.1);
+
+  border-radius:
+    10px;
+
+  outline: none;
+
+  transition:
+    border-color
+      var(--ytm-tools-transition),
+    box-shadow
+      var(--ytm-tools-transition),
+    background-color
+      var(--ytm-tools-transition);
+}
+
+.ytm-tools-rule-field textarea {
+  min-height: 132px;
+
+  resize: vertical;
+}
+
+.ytm-tools-rule-field textarea:hover,
+.ytm-tools-rule-field input:hover {
+  background:
+    rgba(0, 0, 0, 0.36);
+}
+
+.ytm-tools-rule-field textarea:focus,
+.ytm-tools-rule-field input:focus {
+  border-color:
+    rgba(255, 40, 81, 0.72);
+
+  box-shadow:
+    0 0 0 3px
+    rgba(255, 40, 81, 0.13);
+}
+
+.ytm-tools-rule-field--compact {
+  justify-content: flex-start;
+}
+
+
+/* ================================================================
+   BLOCK 24 — SMART SKIP NUMBER INPUT
+   ================================================================ */
+
+.ytm-tools-number-input {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    auto;
+
+  align-items: center;
+
+  overflow: hidden;
+
+  background:
+    rgba(0, 0, 0, 0.28);
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.1);
+
+  border-radius:
+    10px;
+}
+
+.ytm-tools-number-input input {
+  border: 0;
+
+  border-radius: 0;
+
+  background:
+    transparent;
+}
+
+.ytm-tools-number-input span {
+  padding:
+    0 12px;
+
+  color:
+    var(--ytm-tools-muted);
+
+  font-size: 11px;
+}
+
+
+/* ================================================================
+   BLOCK 25 — SMART SKIP TOGGLE ROWS
+   ================================================================ */
+
+.ytm-tools-rule-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+
+  padding:
+    16px;
+
+  cursor: pointer;
+
+  background:
+    rgba(255, 255, 255, 0.045);
+
+  border:
+    1px solid
+    var(--ytm-tools-border);
+
+  border-radius:
+    14px;
+
+  transition:
+    background-color
+      var(--ytm-tools-transition),
+    border-color
+      var(--ytm-tools-transition);
+}
+
+.ytm-tools-rule-toggle:hover {
+  background:
+    rgba(255, 255, 255, 0.065);
+}
+
+.ytm-tools-rule-toggle--primary {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 40, 81, 0.14),
+      rgba(255, 255, 255, 0.045)
+    );
+
+  border-color:
+    rgba(255, 40, 81, 0.24);
+}
+
+.ytm-tools-rule-toggle__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ytm-tools-rule-toggle__text strong {
+  color:
+    var(--ytm-tools-text);
+
+  font-size: 15px;
+}
+
+.ytm-tools-rule-toggle__text small {
+  color:
+    var(--ytm-tools-muted);
+
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+
+/* ================================================================
+   BLOCK 26 — SMART SKIP SWITCH
+   ================================================================ */
+
+.ytm-tools-switch {
+  position: relative;
+
+  width: 46px;
+  height: 26px;
+
+  flex: 0 0 auto;
+}
+
+.ytm-tools-switch input {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  opacity: 0;
+}
+
+.ytm-tools-switch__slider {
+  position: absolute;
+  inset: 0;
+
+  cursor: pointer;
+
+  background:
+    rgba(255, 255, 255, 0.14);
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.12);
+
+  border-radius:
+    999px;
+
+  transition:
+    background-color
+      var(--ytm-tools-transition),
+    border-color
+      var(--ytm-tools-transition);
+}
+
+.ytm-tools-switch__slider::before {
+  content: "";
+
+  position: absolute;
+  top: 3px;
+  left: 3px;
+
+  width: 18px;
+  height: 18px;
+
+  background: #fff;
+
+  border-radius: 50%;
+
+  box-shadow:
+    0 2px 5px
+    rgba(0, 0, 0, 0.4);
+
+  transition:
+    transform
+      var(--ytm-tools-transition);
+}
+
+.ytm-tools-switch input:checked
++ .ytm-tools-switch__slider {
+  background:
+    var(--ytm-tools-accent);
+
+  border-color:
+    var(--ytm-tools-accent);
+}
+
+.ytm-tools-switch input:checked
++ .ytm-tools-switch__slider::before {
+  transform:
+    translateX(20px);
+}
+
+.ytm-tools-switch input:focus-visible
++ .ytm-tools-switch__slider {
+  outline:
+    2px solid
+    rgba(255, 255, 255, 0.75);
+
+  outline-offset: 3px;
+}
+
+
+/* ================================================================
+   BLOCK 27 — SMART SKIP SAVE BAR
+   ================================================================ */
+
+.ytm-tools-save-bar {
+  position: sticky;
+  bottom: -28px;
+
+  z-index: 3;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  margin:
+    0 -28px -28px;
+
+  padding:
+    16px 28px;
+
+  background:
+    rgba(14, 14, 16, 0.96);
+
+  border-top:
+    1px solid
+    var(--ytm-tools-border);
+
+  backdrop-filter:
+    blur(14px);
+}
+
+.ytm-tools-save-bar__info {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ytm-tools-save-bar__info strong {
+  color:
+    var(--ytm-tools-text);
+
+  font-size: 13px;
+}
+
+.ytm-tools-form-status {
+  overflow: hidden;
+
+  color:
+    var(--ytm-tools-muted);
+
+  font-size: 11px;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ytm-tools-form-status.is-success {
+  color:
+    var(--ytm-tools-success);
+}
+
+.ytm-tools-form-status.is-error {
+  color:
+    var(--ytm-tools-error);
+}
+
+
+/* ================================================================
+   BLOCK 28 — SMART SKIP NOTIFICATION
+   ================================================================ */
+
+#ytm-smart-skip-notification {
+  position: fixed;
+  right: 24px;
+  bottom: 110px;
+
+  z-index: 10060;
+
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  width:
+    min(
+      380px,
+      calc(100vw - 48px)
+    );
+
+  padding:
+    16px 18px;
+
+  color:
+    var(--ytm-tools-text);
+
+  font-family:
+    Roboto,
+    Arial,
+    sans-serif;
+
+  background:
+    rgba(22, 22, 25, 0.98);
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.14);
+
+  border-left:
+    4px solid
+    var(--ytm-tools-accent);
+
+  border-radius:
+    13px;
+
+  box-shadow:
+    0 16px 42px
+    rgba(0, 0, 0, 0.48);
+}
+
+#ytm-smart-skip-notification strong {
+  font-size: 14px;
+}
+
+#ytm-smart-skip-notification span {
+  overflow: hidden;
+
+  font-size: 13px;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#ytm-smart-skip-notification small {
+  color:
+    var(--ytm-tools-muted);
+
+  font-size: 12px;
+}
+
+
+/* ================================================================
+   BLOCK 29 — RESPONSIVE TABLET
+   ================================================================ */
+
+@media (max-width: 780px) {
+  :root {
+    --ytm-tools-nav-width:
+      100px;
+  }
+
+  .ytm-tools-panel__nav-button {
+    align-items: center;
+
+    text-align: center;
+  }
+
+  .ytm-tools-panel__nav-button strong {
+    font-size: 11px;
+  }
+
+  .ytm-tools-panel__content {
+    padding:
+      20px;
+  }
+
+  .ytm-tools-rule-grid {
+    grid-template-columns:
+      1fr;
+  }
+
+  .ytm-tools-timer-options {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(0, 1fr)
+      );
+  }
+
+  .ytm-tools-custom-timer {
+    grid-template-columns:
+      1fr;
+  }
+
+  .ytm-tools-save-bar {
+    bottom: -20px;
+
+    margin:
+      0 -20px -20px;
+
+    padding:
+      14px 20px;
+  }
+}
+
+
+/* ================================================================
+   BLOCK 30 — RESPONSIVE MOBILE
+   ================================================================ */
+
+@media (max-width: 540px) {
+  :root {
+    --ytm-tools-nav-width:
+      72px;
+  }
+
+  .ytm-tools-panel {
+    width: 100vw;
+  }
+
+  .ytm-tools-panel__header {
+    min-height: 76px;
+
+    padding:
+      14px 16px;
+  }
+
+  .ytm-tools-panel__header strong {
+    font-size: 21px;
+  }
+
+  .ytm-tools-panel__nav-button {
+    min-height: 58px;
+
+    padding:
+      9px;
+  }
+
+  .ytm-tools-panel__nav-button strong {
+    display: none;
+  }
+
+  .ytm-tools-panel__content {
+    padding:
+      16px;
+  }
+
+  .ytm-tools-view__header h2 {
+    font-size: 26px;
+  }
+
+  .ytm-tools-card-grid,
+  .ytm-tools-timer-options {
+    grid-template-columns:
+      1fr;
+  }
+
+  .ytm-tools-rule-section {
+    padding:
+      14px;
+  }
+
+  .ytm-tools-rule-toggle {
+    align-items: flex-start;
+  }
+
+  .ytm-tools-save-bar {
+    align-items: stretch;
+    flex-direction: column;
+
+    bottom: -16px;
+
+    margin:
+      0 -16px -16px;
+
+    padding:
+      14px 16px;
+  }
+
+  .ytm-tools-save-bar
+  .ytm-tools-button {
+    width: 100%;
+  }
+
+  .ytm-tools-launcher {
+    top: 72px;
+    right: 12px;
+  }
+}
+/* ================================================================
+   BLOCK 31 — AI FILTER SECTION
+   ================================================================ */
+
+.ytm-tools-ai-section {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(118, 76, 255, 0.1),
+      rgba(255, 255, 255, 0.032)
+    );
+
+  border-color:
+    rgba(139, 108, 255, 0.22);
+}
+
+.ytm-tools-ai-section
+.ytm-tools-rule-section__eyebrow {
+  color:
+    #ad94ff;
+}
+
+
+/* ================================================================
+   BLOCK 32 — AI FILTER TOGGLE
+   ================================================================ */
+
+.ytm-tools-rule-toggle--ai {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(118, 76, 255, 0.16),
+      rgba(255, 255, 255, 0.04)
+    );
+
+  border-color:
+    rgba(139, 108, 255, 0.27);
+}
+
+.ytm-tools-rule-toggle--ai:hover {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(118, 76, 255, 0.22),
+      rgba(255, 255, 255, 0.055)
+    );
+}
+
+.ytm-tools-rule-toggle--ai
+.ytm-tools-switch
+input:checked
++ .ytm-tools-switch__slider {
+  background:
+    #8064f4;
+
+  border-color:
+    #967eff;
+}
+
+
+/* ================================================================
+   BLOCK 33 — AI DETECTION MODE
+   ================================================================ */
+
+.ytm-tools-ai-mode-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+
+  padding:
+    14px;
+
+  background:
+    rgba(0, 0, 0, 0.17);
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.07);
+
+  border-radius:
+    13px;
+}
+
+.ytm-tools-ai-mode-field__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ytm-tools-ai-mode-field__text strong {
+  color:
+    var(--ytm-tools-text);
+
+  font-size: 14px;
+}
+
+.ytm-tools-ai-mode-field__text small {
+  max-width: 330px;
+
+  color:
+    var(--ytm-tools-muted);
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.ytm-tools-select {
+  min-width: 140px;
+  min-height: 42px;
+
+  padding:
+    8px 34px 8px 12px;
+
+  color:
+    var(--ytm-tools-text);
+
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  background:
+    rgba(0, 0, 0, 0.3);
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.12);
+
+  border-radius:
+    10px;
+
+  outline: none;
+}
+
+.ytm-tools-select:hover {
+  border-color:
+    rgba(255, 255, 255, 0.2);
+}
+
+.ytm-tools-select:focus {
+  border-color:
+    rgba(139, 108, 255, 0.8);
+
+  box-shadow:
+    0 0 0 3px
+    rgba(118, 76, 255, 0.16);
+}
+
+.ytm-tools-select option {
+  color: #fff;
+
+  background:
+    rgb(24, 24, 27);
+}
+
+
+/* ================================================================
+   BLOCK 34 — AI FILTER WARNING
+   ================================================================ */
+
+.ytm-tools-ai-warning {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  padding:
+    13px 14px;
+
+  color:
+    rgba(220, 211, 255, 0.9);
+
+  background:
+    rgba(118, 76, 255, 0.09);
+
+  border:
+    1px solid
+    rgba(139, 108, 255, 0.18);
+
+  border-radius:
+    11px;
+}
+
+.ytm-tools-ai-warning strong {
+  font-size: 12px;
+}
+
+.ytm-tools-ai-warning p {
+  margin: 0;
+
+  color:
+    rgba(220, 211, 255, 0.66);
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+
+/* ================================================================
+   BLOCK 35 — AI FILTER RESPONSIVE
+   ================================================================ */
+
+@media (max-width: 780px) {
+  .ytm-tools-ai-mode-field {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .ytm-tools-select {
+    width: 100%;
+  }
+}
+
+/* ================================================================
+   BLOCK 36 — AI DATABASE CONTAINER
+   ================================================================ */
+
+.ytm-tools-ai-database {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  padding: 16px;
+
+  background:
+    rgba(0, 0, 0, 0.18);
+
+  border:
+    1px solid
+    rgba(139, 108, 255, 0.2);
+
+  border-radius:
+    14px;
+}
+
+.ytm-tools-ai-database__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ytm-tools-ai-database__header-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ytm-tools-ai-database__eyebrow {
+  color:
+    #ad94ff;
+
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+
+  text-transform: uppercase;
+}
+
+.ytm-tools-ai-database__header h4 {
+  margin: 0;
+
+  color:
+    var(--ytm-tools-text);
+
+  font-size: 16px;
+}
+
+.ytm-tools-ai-database__header p {
+  margin: 0;
+
+  color:
+    var(--ytm-tools-muted);
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.ytm-tools-ai-database__source {
+  flex: 0 0 auto;
+
+  padding:
+    5px 9px;
+
+  color:
+    #d9d0ff;
+
+  font-size: 10px;
+  font-weight: 700;
+
+  background:
+    rgba(118, 76, 255, 0.16);
+
+  border:
+    1px solid
+    rgba(139, 108, 255, 0.25);
+
+  border-radius:
+    999px;
+}
+
+
+/* ================================================================
+   BLOCK 37 — AI DATABASE STATISTICS
+   ================================================================ */
+
+.ytm-tools-ai-database__stats {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      4,
+      minmax(0, 1fr)
+    );
+
+  gap: 8px;
+}
+
+.ytm-tools-ai-database__stat {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+
+  padding: 11px;
+
+  background:
+    rgba(255, 255, 255, 0.045);
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.07);
+
+  border-radius:
+    10px;
+}
+
+.ytm-tools-ai-database__stat strong {
+  color:
+    var(--ytm-tools-text);
+
+  font-size: 19px;
+}
+
+.ytm-tools-ai-database__stat span {
+  overflow: hidden;
+
+  color:
+    var(--ytm-tools-muted);
+
+  font-size: 10px;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* ================================================================
+   BLOCK 38 — AI DATABASE METADATA
+   ================================================================ */
+
+.ytm-tools-ai-database__metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+
+  padding:
+    10px 12px;
+
+  background:
+    rgba(255, 255, 255, 0.025);
+
+  border-radius:
+    9px;
+}
+
+.ytm-tools-ai-database__metadata span {
+  display: flex;
+  gap: 5px;
+
+  color:
+    var(--ytm-tools-muted);
+
+  font-size: 10px;
+}
+
+.ytm-tools-ai-database__metadata strong {
+  color:
+    var(--ytm-tools-text-soft);
+
+  font-weight: 700;
+}
+
+/* ================================================================
+   BLOCK 42 — AI DATABASE RESPONSIVE
+   ================================================================ */
+
+@media (max-width: 780px) {
+  .ytm-tools-ai-database__stats {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(0, 1fr)
+      );
+  }
+}
+
+/* ================================================================
+   BLOCK 43 — STATISTICS VIEW AND HERO
+   ================================================================ */
+
+.ytm-tools-statistics-view {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ytm-tools-statistics-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+
+  padding: 20px;
+
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(255, 40, 81, 0.14),
+      transparent 42%
+    ),
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.065),
+      rgba(255, 255, 255, 0.025)
+    );
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.08);
+
+  border-radius: 16px;
+}
+
+.ytm-tools-statistics-hero__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ytm-tools-statistics-hero__eyebrow {
+  color: var(--ytm-tools-accent);
+
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+
+  text-transform: uppercase;
+}
+
+.ytm-tools-statistics-hero h2 {
+  margin: 0;
+
+  color: var(--ytm-tools-text);
+
+  font-size: 25px;
+  line-height: 1.15;
+}
+
+.ytm-tools-statistics-hero p {
+  max-width: 430px;
+  margin: 0;
+
+  color: var(--ytm-tools-muted);
+
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.ytm-tools-statistics-live {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+
+  padding: 7px 10px;
+
+  color: #bcefc9;
+
+  font-size: 10px;
+  font-weight: 750;
+
+  background:
+    rgba(51, 195, 104, 0.1);
+
+  border:
+    1px solid
+    rgba(51, 195, 104, 0.22);
+
+  border-radius: 999px;
+}
+
+.ytm-tools-statistics-live::before {
+  width: 7px;
+  height: 7px;
+
+  content: "";
+
+  background: #47d47c;
+
+  border-radius: 50%;
+
+  box-shadow:
+    0 0 10px
+    rgba(71, 212, 124, 0.65);
+}
+
+.ytm-tools-statistics-live.is-success {
+  color: #d7ffe2;
+
+  background:
+    rgba(51, 195, 104, 0.2);
+}
+
+
+/* ================================================================
+   BLOCK 44 — STATISTICS PERIOD NAVIGATION
+   ================================================================ */
+
+.ytm-tools-statistics-periods {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      5,
+      minmax(0, 1fr)
+    );
+
+  gap: 6px;
+
+  padding: 5px;
+
+  background:
+    rgba(0, 0, 0, 0.22);
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.065);
+
+  border-radius: 12px;
+}
+
+.ytm-tools-statistics-period {
+  min-width: 0;
+  padding: 9px 7px;
+
+  color: var(--ytm-tools-muted);
+
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+
+  transition:
+    color 150ms ease,
+    background 150ms ease,
+    transform 150ms ease;
+}
+
+.ytm-tools-statistics-period:hover {
+  color: var(--ytm-tools-text);
+
+  background:
+    rgba(255, 255, 255, 0.055);
+}
+
+.ytm-tools-statistics-period:active {
+  transform: scale(0.98);
+}
+
+.ytm-tools-statistics-period.is-active {
+  color: #fff;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 40, 81, 0.92),
+      rgba(219, 26, 68, 0.92)
+    );
+
+  box-shadow:
+    0 6px 18px
+    rgba(255, 40, 81, 0.2);
+}
+
+
+/* ================================================================
+   BLOCK 45 — STATISTICS METRIC CARDS
+   ================================================================ */
+
+.ytm-tools-statistics-metrics {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      3,
+      minmax(0, 1fr)
+    );
+
+  gap: 10px;
+}
+
+.ytm-tools-statistics-metric {
+  display: flex;
+  min-width: 0;
+  min-height: 108px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+
+  padding: 15px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.055),
+      rgba(255, 255, 255, 0.022)
+    );
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.075);
+
+  border-radius: 13px;
+}
+
+.ytm-tools-statistics-metric--primary {
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(255, 40, 81, 0.17),
+      transparent 52%
+    ),
+    rgba(255, 255, 255, 0.038);
+
+  border-color:
+    rgba(255, 40, 81, 0.22);
+}
+
+.ytm-tools-statistics-metric--accent {
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(118, 76, 255, 0.18),
+      transparent 52%
+    ),
+    rgba(255, 255, 255, 0.038);
+
+  border-color:
+    rgba(139, 108, 255, 0.22);
+}
+
+.ytm-tools-statistics-metric__label {
+  overflow: hidden;
+
+  color: var(--ytm-tools-muted);
+
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ytm-tools-statistics-metric__value {
+  overflow: hidden;
+
+  color: var(--ytm-tools-text);
+
+  font-size: 23px;
+  line-height: 1.1;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ytm-tools-statistics-metric__description {
+  color:
+    rgba(255, 255, 255, 0.42);
+
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+
+/* ================================================================
+   BLOCK 46 — STATISTICS RANKING SECTIONS
+   ================================================================ */
+
+.ytm-tools-statistics-rankings-grid {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1.12fr)
+    minmax(0, 0.88fr);
+
+  gap: 12px;
+}
+
+.ytm-tools-statistics-section {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 14px;
+
+  padding: 17px;
+
+  background:
+    rgba(255, 255, 255, 0.032);
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.07);
+
+  border-radius: 15px;
+}
+
+.ytm-tools-statistics-section__header {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ytm-tools-statistics-section__eyebrow {
+  color: var(--ytm-tools-accent);
+
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+
+  text-transform: uppercase;
+}
+
+.ytm-tools-statistics-section h3 {
+  margin: 0;
+
+  color: var(--ytm-tools-text);
+
+  font-size: 16px;
+}
+
+.ytm-tools-statistics-section p {
+  margin: 0;
+
+  color: var(--ytm-tools-muted);
+
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+
+/* ================================================================
+   BLOCK 47 — TOP ARTISTS
+   ================================================================ */
+
+.ytm-tools-statistics-ranking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ytm-tools-statistics-ranking {
+  display: grid;
+
+  grid-template-columns:
+    25px
+    minmax(0, 1fr);
+
+  align-items: center;
+  gap: 10px;
+
+  padding: 10px;
+
+  background:
+    rgba(255, 255, 255, 0.033);
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.055);
+
+  border-radius: 10px;
+}
+
+.ytm-tools-statistics-ranking__position {
+  display: flex;
+  width: 25px;
+  height: 25px;
+  align-items: center;
+  justify-content: center;
+
+  color:
+    rgba(255, 255, 255, 0.58);
+
+  font-size: 10px;
+  font-weight: 800;
+
+  background:
+    rgba(255, 255, 255, 0.055);
+
+  border-radius: 8px;
+}
+
+.ytm-tools-statistics-ranking:first-child
+.ytm-tools-statistics-ranking__position {
+  color: #fff;
+
+  background:
+    rgba(255, 40, 81, 0.78);
+}
+
+.ytm-tools-statistics-ranking__content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ytm-tools-statistics-ranking__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ytm-tools-statistics-ranking__heading strong {
+  overflow: hidden;
+
+  color: var(--ytm-tools-text);
+
+  font-size: 11px;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ytm-tools-statistics-ranking__heading span {
+  flex: 0 0 auto;
+
+  color: var(--ytm-tools-text-soft);
+
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.ytm-tools-statistics-ranking__metadata {
+  color: var(--ytm-tools-muted);
+
+  font-size: 9px;
+}
+
+.ytm-tools-statistics-ranking__progress {
+  overflow: hidden;
+  height: 3px;
+
+  background:
+    rgba(255, 255, 255, 0.065);
+
+  border-radius: 999px;
+}
+
+.ytm-tools-statistics-ranking__progress span {
+  display: block;
+  height: 100%;
+
+  background:
+    linear-gradient(
+      90deg,
+      var(--ytm-tools-accent),
+      #ff7894
+    );
+
+  border-radius: inherit;
+}
+
+
+/* ================================================================
+   BLOCK 48 — TOP SONGS
+   ================================================================ */
+
+.ytm-tools-statistics-song-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ytm-tools-statistics-song {
+  display: grid;
+
+  grid-template-columns:
+    30px
+    minmax(0, 1fr);
+
+  align-items: center;
+  gap: 10px;
+
+  padding: 11px;
+
+  background:
+    rgba(255, 255, 255, 0.033);
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.055);
+
+  border-radius: 11px;
+}
+
+.ytm-tools-statistics-song__position {
+  display: flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+
+  color: #d8ceff;
+
+  font-size: 11px;
+  font-weight: 850;
+
+  background:
+    rgba(118, 76, 255, 0.14);
+
+  border:
+    1px solid
+    rgba(139, 108, 255, 0.22);
+
+  border-radius: 9px;
+}
+
+.ytm-tools-statistics-song__content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ytm-tools-statistics-song__content strong,
+.ytm-tools-statistics-song__content span {
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ytm-tools-statistics-song__content strong {
+  color: var(--ytm-tools-text);
+
+  font-size: 11px;
+}
+
+.ytm-tools-statistics-song__content span {
+  color: var(--ytm-tools-muted);
+
+  font-size: 9px;
+}
+
+.ytm-tools-statistics-song__content small {
+  margin-top: 3px;
+
+  color: var(--ytm-tools-text-soft);
+
+  font-size: 9px;
+}
+
+
+/* ================================================================
+   BLOCK 49 — STATISTICS EMPTY STATES
+   ================================================================ */
+
+.ytm-tools-statistics-empty {
+  display: flex;
+  min-height: 92px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  padding: 15px;
+
+  color: var(--ytm-tools-muted);
+
+  font-size: 10px;
+  text-align: center;
+
+  background:
+    rgba(255, 255, 255, 0.022);
+
+  border:
+    1px dashed
+    rgba(255, 255, 255, 0.09);
+
+  border-radius: 11px;
+}
+
+.ytm-tools-statistics-empty__icon {
+  display: inline-flex;
+  width: 23px;
+  height: 23px;
+  align-items: center;
+  justify-content: center;
+
+  color:
+    rgba(255, 255, 255, 0.44);
+
+  background:
+    rgba(255, 255, 255, 0.05);
+
+  border-radius: 50%;
+}
+
+
+/* ================================================================
+   BLOCK 50 — STATISTICS DANGER ZONE
+   ================================================================ */
+
+.ytm-tools-statistics-danger-zone {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 40, 81, 0.055),
+      rgba(255, 255, 255, 0.025)
+    );
+
+  border-color:
+    rgba(255, 40, 81, 0.14);
+}
+
+.ytm-tools-statistics-danger-zone__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ytm-tools-button--danger-outline {
+  flex: 0 0 auto;
+
+  color: #ffabb9;
+
+  background:
+    rgba(255, 40, 81, 0.08);
+
+  border:
+    1px solid
+    rgba(255, 40, 81, 0.22);
+}
+
+.ytm-tools-button--danger-outline:hover {
+  color: #fff;
+
+  background:
+    rgba(255, 40, 81, 0.17);
+
+  border-color:
+    rgba(255, 40, 81, 0.38);
+}
+
+
+/* ================================================================
+   BLOCK 51 — STATISTICS DELETE DIALOG
+   ================================================================ */
+
+.ytm-tools-statistics-dialog-overlay {
+  position: fixed;
+  z-index: 2147483647;
+  inset: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 22px;
+
+  background:
+    rgba(0, 0, 0, 0.72);
+
+  backdrop-filter:
+    blur(8px);
+}
+
+.ytm-tools-statistics-dialog-overlay[hidden] {
+  display: none;
+}
+
+.ytm-tools-statistics-dialog {
+  display: flex;
+  width: min(420px, 100%);
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+
+  padding: 24px;
+
+  color: var(--ytm-tools-text);
+
+  text-align: center;
+
+  background:
+    #181818;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.11);
+
+  border-radius: 18px;
+
+  box-shadow:
+    0 24px 80px
+    rgba(0, 0, 0, 0.62);
+}
+
+.ytm-tools-statistics-dialog__icon {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+
+  color: #fff;
+
+  font-size: 22px;
+  font-weight: 900;
+
+  background:
+    rgba(255, 40, 81, 0.85);
+
+  border-radius: 50%;
+
+  box-shadow:
+    0 8px 24px
+    rgba(255, 40, 81, 0.24);
+}
+
+.ytm-tools-statistics-dialog h3 {
+  margin: 0;
+
+  font-size: 20px;
+}
+
+.ytm-tools-statistics-dialog p {
+  max-width: 350px;
+  margin: 0;
+
+  color: var(--ytm-tools-muted);
+
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.ytm-tools-statistics-dialog__warning {
+  width: 100%;
+  padding: 11px;
+
+  color: #ffc0ca;
+
+  font-size: 10px;
+  line-height: 1.5;
+
+  background:
+    rgba(255, 40, 81, 0.075);
+
+  border:
+    1px solid
+    rgba(255, 40, 81, 0.15);
+
+  border-radius: 10px;
+}
+
+.ytm-tools-statistics-dialog__actions {
+  display: flex;
+  width: 100%;
+  justify-content: flex-end;
+  gap: 8px;
+
+  margin-top: 3px;
+}
+
+.ytm-tools-button--danger {
+  color: #fff;
+
+  background:
+    #e3264c;
+
+  border:
+    1px solid
+    #e3264c;
+}
+
+.ytm-tools-button--danger:hover {
+  background:
+    #f13259;
+
+  border-color:
+    #f13259;
+}
+
+.ytm-tools-button:disabled {
+  cursor: wait;
+  opacity: 0.58;
+}
+
+
+/* ================================================================
+   BLOCK 52 — STATISTICS RESPONSIVE
+   ================================================================ */
+
+@media (max-width: 780px) {
+  .ytm-tools-statistics-hero {
+    flex-direction: column;
+  }
+
+  .ytm-tools-statistics-periods {
+    grid-template-columns:
+      repeat(
+        3,
+        minmax(0, 1fr)
+      );
+  }
+
+  .ytm-tools-statistics-metrics {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(0, 1fr)
+      );
+  }
+
+  .ytm-tools-statistics-rankings-grid {
+    grid-template-columns:
+      minmax(0, 1fr);
+  }
+
+  .ytm-tools-statistics-danger-zone {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .ytm-tools-button--danger-outline {
+    width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .ytm-tools-statistics-periods {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(0, 1fr)
+      );
+  }
+
+  .ytm-tools-statistics-metrics {
+    grid-template-columns:
+      minmax(0, 1fr);
+  }
+
+  .ytm-tools-statistics-dialog__actions {
+    flex-direction: column-reverse;
+  }
+
+  .ytm-tools-statistics-dialog__actions
+  .ytm-tools-button {
+    width: 100%;
+  }
+}
+
+/* ================================================================
+   BLOCK 53 — DASHBOARD VIEW AND HERO
+   ================================================================ */
+
+.ytm-tools-dashboard-view {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ytm-tools-dashboard-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+
+  padding: 20px;
+
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(255, 40, 81, 0.16),
+      transparent 42%
+    ),
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.065),
+      rgba(255, 255, 255, 0.025)
+    );
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.08);
+
+  border-radius: 16px;
+}
+
+.ytm-tools-dashboard-hero__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ytm-tools-dashboard-hero__eyebrow {
+  color: var(--ytm-tools-accent);
+
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+
+  text-transform: uppercase;
+}
+
+.ytm-tools-dashboard-hero h2 {
+  margin: 0;
+
+  color: var(--ytm-tools-text);
+
+  font-size: 25px;
+  line-height: 1.15;
+}
+
+.ytm-tools-dashboard-hero p {
+  max-width: 450px;
+  margin: 0;
+
+  color: var(--ytm-tools-muted);
+
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.ytm-tools-dashboard-live {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+
+  padding: 7px 10px;
+
+  color: #bcefc9;
+
+  font-size: 10px;
+  font-weight: 750;
+
+  background:
+    rgba(51, 195, 104, 0.1);
+
+  border:
+    1px solid
+    rgba(51, 195, 104, 0.22);
+
+  border-radius: 999px;
+}
+
+.ytm-tools-dashboard-live::before {
+  width: 7px;
+  height: 7px;
+
+  content: "";
+
+  background: #47d47c;
+
+  border-radius: 50%;
+
+  box-shadow:
+    0 0 10px
+    rgba(71, 212, 124, 0.65);
+}
+
+
+/* ================================================================
+   BLOCK 54 — DASHBOARD CURRENT TRACK
+   ================================================================ */
+
+.ytm-tools-dashboard-current-track {
+  display: grid;
+
+  grid-template-columns:
+    78px
+    minmax(0, 1fr);
+
+  gap: 15px;
+
+  padding: 16px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.055),
+      rgba(255, 255, 255, 0.022)
+    );
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.075);
+
+  border-radius: 15px;
+}
+
+.ytm-tools-dashboard-current-track__artwork {
+  display: flex;
+  width: 78px;
+  height: 78px;
+  align-items: center;
+  justify-content: center;
+
+  color:
+    rgba(255, 255, 255, 0.65);
+
+  font-size: 28px;
+  font-weight: 800;
+
+  background:
+    rgba(255, 255, 255, 0.06);
+
+  background-position: center;
+  background-size: cover;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.08);
+
+  border-radius: 13px;
+}
+
+.ytm-tools-dashboard-current-track__content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.ytm-tools-dashboard-current-track__label {
+  color: var(--ytm-tools-accent);
+
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+
+  text-transform: uppercase;
+}
+
+.ytm-tools-dashboard-current-track__content strong {
+  overflow: hidden;
+
+  color: var(--ytm-tools-text);
+
+  font-size: 19px;
+  line-height: 1.2;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ytm-tools-dashboard-current-track__content span:not(
+.ytm-tools-dashboard-current-track__label
+) {
+  overflow: hidden;
+
+  color: var(--ytm-tools-muted);
+
+  font-size: 12px;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ytm-tools-dashboard-current-track__content small {
+  color: var(--ytm-tools-text-soft);
+
+  font-size: 10px;
+}
+
+
+/* ================================================================
+   BLOCK 55 — DASHBOARD METRICS
+   ================================================================ */
+
+.ytm-tools-dashboard-metrics {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      4,
+      minmax(0, 1fr)
+    );
+
+  gap: 10px;
+}
+
+.ytm-tools-dashboard-metric {
+  display: flex;
+  min-width: 0;
+  min-height: 104px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+
+  padding: 14px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.055),
+      rgba(255, 255, 255, 0.022)
+    );
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.075);
+
+  border-radius: 13px;
+}
+
+.ytm-tools-dashboard-metric--primary {
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(255, 40, 81, 0.17),
+      transparent 52%
+    ),
+    rgba(255, 255, 255, 0.038);
+
+  border-color:
+    rgba(255, 40, 81, 0.22);
+}
+
+.ytm-tools-dashboard-metric__label {
+  overflow: hidden;
+
+  color: var(--ytm-tools-muted);
+
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ytm-tools-dashboard-metric__value {
+  overflow: hidden;
+
+  color: var(--ytm-tools-text);
+
+  font-size: 22px;
+  line-height: 1.1;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ytm-tools-dashboard-metric__description {
+  color:
+    rgba(255, 255, 255, 0.42);
+
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+
+/* ================================================================
+   BLOCK 56 — DASHBOARD CARDS
+   ================================================================ */
+
+.ytm-tools-dashboard-grid {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1fr);
+
+  gap: 12px;
+}
+
+.ytm-tools-dashboard-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 14px;
+
+  padding: 17px;
+
+  background:
+    rgba(255, 255, 255, 0.032);
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.07);
+
+  border-radius: 15px;
+}
+
+.ytm-tools-dashboard-card__header {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ytm-tools-dashboard-card__header h3 {
+  margin: 0;
+
+  color: var(--ytm-tools-text);
+
+  font-size: 16px;
+}
+
+.ytm-tools-dashboard-card__header span {
+  color: var(--ytm-tools-muted);
+
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.ytm-tools-dashboard-empty {
+  display: flex;
+  min-height: 78px;
+  align-items: center;
+  justify-content: center;
+
+  padding: 14px;
+
+  color: var(--ytm-tools-muted);
+
+  font-size: 10px;
+  text-align: center;
+
+  background:
+    rgba(255, 255, 255, 0.022);
+
+  border:
+    1px dashed
+    rgba(255, 255, 255, 0.09);
+
+  border-radius: 11px;
+}
+
+
+/* ================================================================
+   BLOCK 57 — DASHBOARD SMART SKIP
+   ================================================================ */
+
+.ytm-tools-dashboard-smart-skip {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ytm-tools-dashboard-smart-skip__status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.ytm-tools-dashboard-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 6px 9px;
+
+  font-size: 10px;
+  font-weight: 750;
+
+  border-radius: 999px;
+}
+
+.ytm-tools-dashboard-status-pill::before {
+  width: 6px;
+  height: 6px;
+
+  content: "";
+
+  border-radius: 50%;
+}
+
+.ytm-tools-dashboard-status-pill.is-active {
+  color: #bcefc9;
+
+  background:
+    rgba(51, 195, 104, 0.1);
+
+  border:
+    1px solid
+    rgba(51, 195, 104, 0.22);
+}
+
+.ytm-tools-dashboard-status-pill.is-active::before {
+  background: #47d47c;
+}
+
+.ytm-tools-dashboard-status-pill.is-inactive {
+  color:
+    rgba(255, 255, 255, 0.58);
+
+  background:
+    rgba(255, 255, 255, 0.045);
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.075);
+}
+
+.ytm-tools-dashboard-status-pill.is-inactive::before {
+  background:
+    rgba(255, 255, 255, 0.38);
+}
+
+.ytm-tools-dashboard-smart-skip__rules {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      2,
+      minmax(0, 1fr)
+    );
+
+  gap: 7px;
+}
+
+.ytm-tools-dashboard-smart-skip__rules div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  padding: 9px;
+
+  background:
+    rgba(255, 255, 255, 0.032);
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.055);
+
+  border-radius: 9px;
+}
+
+.ytm-tools-dashboard-smart-skip__rules span {
+  overflow: hidden;
+
+  color: var(--ytm-tools-muted);
+
+  font-size: 9px;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ytm-tools-dashboard-smart-skip__rules strong {
+  overflow: hidden;
+
+  color: var(--ytm-tools-text);
+
+  font-size: 10px;
+  font-weight: 800;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* ================================================================
+   BLOCK 58 — DASHBOARD TOP ARTIST AND SONGS
+   ================================================================ */
+
+.ytm-tools-dashboard-top-artist {
+  display: flex;
+  min-height: 78px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+
+  padding: 14px;
+
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(255, 40, 81, 0.12),
+      transparent 55%
+    ),
+    rgba(255, 255, 255, 0.032);
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.065);
+
+  border-radius: 12px;
+}
+
+.ytm-tools-dashboard-top-artist strong {
+  overflow: hidden;
+
+  color: var(--ytm-tools-text);
+
+  font-size: 17px;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ytm-tools-dashboard-top-artist span {
+  color: var(--ytm-tools-muted);
+
+  font-size: 10px;
+}
+
+.ytm-tools-dashboard-song-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ytm-tools-dashboard-song {
+  display: grid;
+
+  grid-template-columns:
+    28px
+    minmax(0, 1fr);
+
+  align-items: center;
+  gap: 9px;
+
+  padding: 10px;
+
+  background:
+    rgba(255, 255, 255, 0.033);
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.055);
+
+  border-radius: 10px;
+}
+
+.ytm-tools-dashboard-song__position {
+  display: flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+
+  color: #d8ceff;
+
+  font-size: 10px;
+  font-weight: 850;
+
+  background:
+    rgba(118, 76, 255, 0.14);
+
+  border:
+    1px solid
+    rgba(139, 108, 255, 0.22);
+
+  border-radius: 9px;
+}
+
+.ytm-tools-dashboard-song__content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ytm-tools-dashboard-song__content strong,
+.ytm-tools-dashboard-song__content span {
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ytm-tools-dashboard-song__content strong {
+  color: var(--ytm-tools-text);
+
+  font-size: 11px;
+}
+
+.ytm-tools-dashboard-song__content span {
+  color: var(--ytm-tools-muted);
+
+  font-size: 9px;
+}
+
+
+/* ================================================================
+   BLOCK 59 — DASHBOARD RESPONSIVE
+   ================================================================ */
+
+@media (max-width: 780px) {
+  .ytm-tools-dashboard-hero {
+    flex-direction: column;
+  }
+
+  .ytm-tools-dashboard-metrics {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(0, 1fr)
+      );
+  }
+
+  .ytm-tools-dashboard-grid {
+    grid-template-columns:
+      minmax(0, 1fr);
+  }
+
+  .ytm-tools-dashboard-smart-skip__rules {
+    grid-template-columns:
+      minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .ytm-tools-dashboard-current-track {
+    grid-template-columns:
+      58px
+      minmax(0, 1fr);
+  }
+
+  .ytm-tools-dashboard-current-track__artwork {
+    width: 58px;
+    height: 58px;
+  }
+
+  .ytm-tools-dashboard-metrics {
+    grid-template-columns:
+      minmax(0, 1fr);
+  }
+}
+/* ================================================================
+   BLOCK 60 — SMART SKIP CURRENT TRACK ACTIONS
+   ================================================================ */
+
+.ytm-tools-current-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+
+  padding: 16px;
+
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(255, 40, 81, 0.12),
+      transparent 48%
+    ),
+    rgba(255, 255, 255, 0.032);
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.075);
+
+  border-radius: 14px;
+}
+
+.ytm-tools-current-actions__header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ytm-tools-current-actions__eyebrow {
+  color: var(--ytm-tools-accent);
+
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+
+  text-transform: uppercase;
+}
+
+.ytm-tools-current-actions__header h3 {
+  margin: 0;
+
+  color: var(--ytm-tools-text);
+
+  font-size: 16px;
+}
+
+.ytm-tools-current-actions__header p {
+  margin: 0;
+
+  color: var(--ytm-tools-muted);
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+
+/* ================================================================
+   BLOCK 61 — SMART SKIP CURRENT TRACK BOX
+   ================================================================ */
+
+.ytm-tools-current-actions__track {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+
+  padding: 12px;
+
+  background:
+    rgba(0, 0, 0, 0.18);
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.06);
+
+  border-radius: 11px;
+}
+
+.ytm-tools-current-actions__track strong {
+  overflow: hidden;
+
+  color: var(--ytm-tools-text);
+
+  font-size: 13px;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ytm-tools-current-actions__track span {
+  overflow: hidden;
+
+  color: var(--ytm-tools-muted);
+
+  font-size: 11px;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* ================================================================
+   BLOCK 62 — SMART SKIP CURRENT TRACK BUTTONS
+   ================================================================ */
+
+.ytm-tools-current-actions__buttons {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      4,
+      minmax(0, 1fr)
+    );
+
+  gap: 8px;
+}
+
+.ytm-tools-current-actions__button {
+  min-width: 0;
+
+  padding:
+    10px 8px;
+
+  color: var(--ytm-tools-text);
+
+  font: inherit;
+  font-size: 10px;
+  font-weight: 750;
+
+  cursor: pointer;
+
+  background:
+    rgba(255, 255, 255, 0.055);
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.08);
+
+  border-radius: 10px;
+
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 150ms ease;
+}
+
+.ytm-tools-current-actions__button:hover {
+  background:
+    rgba(255, 255, 255, 0.085);
+
+  border-color:
+    rgba(255, 255, 255, 0.16);
+}
+
+.ytm-tools-current-actions__button:active {
+  transform: scale(0.98);
+}
+
+.ytm-tools-current-actions__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.ytm-tools-current-actions__button--block {
+  color: #ffb7c4;
+
+  background:
+    rgba(255, 40, 81, 0.09);
+
+  border-color:
+    rgba(255, 40, 81, 0.2);
+}
+
+.ytm-tools-current-actions__button--allow {
+  color: #bcefc9;
+
+  background:
+    rgba(51, 195, 104, 0.09);
+
+  border-color:
+    rgba(51, 195, 104, 0.2);
+}
+
+.ytm-tools-current-actions__button--ai {
+  color: #d9d0ff;
+
+  background:
+    rgba(118, 76, 255, 0.11);
+
+  border-color:
+    rgba(139, 108, 255, 0.23);
+}
+
+.ytm-tools-current-actions__button--ai-allow {
+  color: #c8f4e2;
+
+  background:
+    rgba(40, 188, 142, 0.09);
+
+  border-color:
+    rgba(40, 188, 142, 0.2);
+}
+
+
+/* ================================================================
+   BLOCK 63 — SMART SKIP CURRENT TRACK RESPONSIVE
+   ================================================================ */
+
+@media (max-width: 780px) {
+  .ytm-tools-current-actions__buttons {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(0, 1fr)
+      );
+  }
+}
+
+@media (max-width: 520px) {
+  .ytm-tools-current-actions__buttons {
+    grid-template-columns:
+      minmax(0, 1fr);
+  }
+}

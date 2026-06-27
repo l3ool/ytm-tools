@@ -1,0 +1,15 @@
+{
+  "name": "ytm-tools",
+  "version": "0.4.0",
+  "private": true,
+  "scripts": {
+    "build": "npm run typecheck && esbuild src/content.ts --bundle --format=iife --target=chrome120 --outfile=dist/content.js",
+    "watch": "esbuild src/content.ts --bundle --format=iife --target=chrome120 --outfile=dist/content.js --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.287",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.0"
+  }
+}
