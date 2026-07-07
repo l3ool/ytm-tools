@@ -1793,50 +1793,39 @@ export function getStatisticsSummary(
   period: StatisticsPeriod,
 ): StatisticsSummary {
   if (
-    period === "all-time"
+  period === "all-time"
+) {
+  const summary =
+    createEmptySummary();
+
+  for (
+    const day
+    of Object.values(
+      storage.detailedDays,
+    )
   ) {
-    return finishSummary({
-      listeningSeconds:
-        storage.lifetime
-          .listeningSeconds,
-
-      tracksStarted:
-        storage.lifetime
-          .tracksStarted,
-
-      tracksPlayed:
-        storage.lifetime
-          .tracksPlayed,
-
-      tracksCompleted:
-        storage.lifetime
-          .tracksCompleted,
-
-      manualSkips:
-        storage.lifetime
-          .manualSkips,
-
-      smartSkips:
-        storage.lifetime
-          .smartSkips,
-
-      completionRate: 0,
-
-      topArtists:
-        storage.lifetime
-          .topArtists
-          .map(
-            cloneArtistStatistics,
-          ),
-
-      topSongs:
-        storage.lifetime
-          .topSongs
-          .map(
-            cloneSongStatistics,
-          ),
-    });
+    addDayToSummary(
+      summary,
+      day,
+    );
   }
+
+  for (
+    const month
+    of Object.values(
+      storage.monthlyArchive,
+    )
+  ) {
+    addMonthToSummary(
+      summary,
+      month,
+    );
+  }
+
+  return finishSummary(
+    summary,
+  );
+}
 
   const summary =
     createEmptySummary();
