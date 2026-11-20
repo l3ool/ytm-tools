@@ -63,7 +63,7 @@ async function finishTimer():
   emitUpdate();
 
   console.info(
-    "[YTM Tools] Sleep Timer finished.",
+    "[YTM Pulse] Sleep Timer finished.",
   );
 }
 

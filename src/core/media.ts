@@ -1,3 +1,5 @@
+import { t } from "./i18n";
+
 export function getMediaElement():
   HTMLMediaElement | null {
   return document.querySelector<HTMLMediaElement>(
@@ -16,11 +18,11 @@ export function getCurrentTrackMetadata(): {
   return {
     title:
       metadata?.title ||
-      "Nothing playing",
+      t("nothingPlaying"),
 
     artist:
       metadata?.artist ||
-      "Unknown artist",
+      t("unknownArtist"),
 
     artworkUrl:
       metadata?.artwork?.at(-1)?.src ??

@@ -1,3 +1,4 @@
+import { t } from "../../core/i18n";
 import {
   cancelSleepTimer,
   getRemainingMilliseconds,
@@ -6,359 +7,108 @@ import {
   subscribeToSleepTimer,
 } from "./sleep-timer-service";
 
-const PRESET_MINUTES = [
-  15,
-  30,
-  45,
-  60,
-  90,
-  120,
-];
-
-function formatRemaining(
-  milliseconds: number,
-): string {
-  const totalSeconds =
-    Math.max(
-      0,
-      Math.ceil(
-        milliseconds / 1000,
-      ),
-    );
-
-  const hours =
-    Math.floor(
-      totalSeconds / 3600,
-    );
-
-  const minutes =
-    Math.floor(
-      (totalSeconds % 3600) /
-        60,
-    );
-
-  const seconds =
-    totalSeconds % 60;
-
-  if (hours > 0) {
-    return [
-      String(hours),
-      String(minutes).padStart(
-        2,
-        "0",
-      ),
-      String(seconds).padStart(
-        2,
-        "0",
-      ),
-    ].join(":");
-  }
-
-  return [
-    String(minutes).padStart(
-      2,
-      "0",
-    ),
-    String(seconds).padStart(
-      2,
-      "0",
-    ),
-  ].join(":");
+function formatCountdown(milliseconds: number): string {
+  const seconds = Math.max(0, Math.ceil(milliseconds / 1000));
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const remainder = seconds % 60;
+  return [hours, minutes, remainder].map((value) => String(value).padStart(2, "0")).join(":");
 }
 
-export function createSleepTimerView():
-  HTMLElement {
-  const section =
-    document.createElement(
-      "section",
-    );
+export function createSleepTimerView(): HTMLElement {
+  const root = document.createElement("section");
+  root.className = "ytm-tools-view";
+  const header = document.createElement("div");
+  header.className = "ytm-tools-view__header";
+  const headerText = document.createElement("div");
+  const eyebrow = document.createElement("span");
+  eyebrow.className = "ytm-tools-view__eyebrow";
+  eyebrow.textContent = t("sleepTimer");
+  const title = document.createElement("h2");
+  title.textContent = t("sleepTimerTitle");
+  const description = document.createElement("p");
+  description.textContent = t("sleepTimerDescription");
+  headerText.append(eyebrow, title, description);
+  header.append(headerText);
 
-  section.className =
-    "ytm-tools-view";
-
-  const header =
-    document.createElement("div");
-
-  header.className =
-    "ytm-tools-view__header";
-
-  header.innerHTML = `
-    <span class="ytm-tools-view__eyebrow">
-      Playback timer
-    </span>
-
-    <h2>Sleep Timer</h2>
-
-    <p>
-      Choose a preset or enter a custom duration.
-      Playback pauses when the countdown reaches zero.
-    </p>
-  `;
-
-  const statusCard =
-    document.createElement(
-      "article",
-    );
-
-  statusCard.className =
-    "ytm-tools-timer-status";
-
-  const statusLabel =
-    document.createElement("span");
-
-  statusLabel.className =
-    "ytm-tools-timer-status__label";
-
-  const countdown =
-    document.createElement("strong");
-
-  countdown.className =
-    "ytm-tools-timer-status__countdown";
-
-  const statusDescription =
-    document.createElement("p");
-
-  statusDescription.className =
-    "ytm-tools-timer-status__description";
-
-  const cancelButton =
-    document.createElement("button");
-
+  const status = document.createElement("section");
+  status.className = "ytm-tools-timer-status";
+  const statusLabel = document.createElement("span");
+  statusLabel.className = "ytm-tools-timer-status__label";
+  const countdown = document.createElement("strong");
+  countdown.className = "ytm-tools-timer-status__countdown";
+  const statusDescription = document.createElement("small");
+  statusDescription.className = "ytm-tools-timer-status__description";
+  const cancelButton = document.createElement("button");
   cancelButton.type = "button";
+  cancelButton.className = "ytm-tools-button ytm-tools-button--danger";
+  cancelButton.textContent = t("cancelTimer");
+  status.append(statusLabel, countdown, statusDescription, cancelButton);
 
-  cancelButton.className =
-    "ytm-tools-button ytm-tools-button--danger";
-
-  cancelButton.textContent =
-    "Cancel timer";
-
-  statusCard.append(
-    statusLabel,
-    countdown,
-    statusDescription,
-    cancelButton,
-  );
-
-  const presetsTitle =
-    document.createElement("h3");
-
-  presetsTitle.className =
-    "ytm-tools-section-title";
-
-  presetsTitle.textContent =
-    "Quick timer";
-
-  const presetGrid =
-    document.createElement("div");
-
-  presetGrid.className =
-    "ytm-tools-timer-options";
-
-  for (
-    const minutes of PRESET_MINUTES
-  ) {
-    const button =
-      document.createElement(
-        "button",
-      );
-
+  const presetsTitle = document.createElement("h3");
+  presetsTitle.className = "ytm-tools-section-title";
+  presetsTitle.textContent = t("presets");
+  const presets = document.createElement("div");
+  presets.className = "ytm-tools-timer-options";
+  for (const minutes of [15, 30, 45, 60, 90, 120]) {
+    const button = document.createElement("button");
     button.type = "button";
-
-    button.className =
-      "ytm-tools-timer-option";
-
-    button.innerHTML = `
-      <strong>${minutes}</strong>
-      <span>minutes</span>
-    `;
-
-    button.addEventListener(
-      "click",
-      () => {
-        void startSleepTimer(
-          minutes,
-        );
-      },
-    );
-
-    presetGrid.append(button);
+    button.className = "ytm-tools-timer-option";
+    button.textContent = minutes < 60 ? `${minutes} ${t("minutesShort")}` : `${minutes / 60} ${t("hoursShort")}`;
+    button.addEventListener("click", () => { void startSleepTimer(minutes); });
+    presets.append(button);
   }
 
-  const customTitle =
-    document.createElement("h3");
-
-  customTitle.className =
-    "ytm-tools-section-title";
-
-  customTitle.textContent =
-    "Custom duration";
-
-  const customForm =
-    document.createElement("form");
-
-  customForm.className =
-    "ytm-tools-custom-timer";
-
-  const inputWrapper =
-    document.createElement("label");
-
-  inputWrapper.className =
-    "ytm-tools-input-group";
-
-  const inputLabel =
-    document.createElement("span");
-
-  inputLabel.textContent =
-    "Minutes";
-
-  const input =
-    document.createElement("input");
-
+  const customTitle = document.createElement("h3");
+  customTitle.className = "ytm-tools-section-title";
+  customTitle.textContent = t("customDuration");
+  const customForm = document.createElement("form");
+  customForm.className = "ytm-tools-custom-timer";
+  const inputGroup = document.createElement("label");
+  inputGroup.className = "ytm-tools-input-group";
+  const inputLabel = document.createElement("span");
+  inputLabel.textContent = t("minutes");
+  const input = document.createElement("input");
   input.type = "number";
   input.min = "1";
   input.max = "1440";
   input.step = "1";
-  input.value = "45";
-  input.required = true;
-
-  inputWrapper.append(
-    inputLabel,
-    input,
-  );
-
-  const startButton =
-    document.createElement("button");
-
+  input.value = "30";
+  inputGroup.append(inputLabel, input);
+  const startButton = document.createElement("button");
   startButton.type = "submit";
+  startButton.className = "ytm-tools-button ytm-tools-button--primary";
+  startButton.textContent = t("startTimer");
+  const validation = document.createElement("span");
+  validation.className = "ytm-tools-validation-message";
+  customForm.append(inputGroup, startButton, validation);
 
-  startButton.className =
-    "ytm-tools-button ytm-tools-button--primary";
-
-  startButton.textContent =
-    "Start custom timer";
-
-  const validationMessage =
-    document.createElement("p");
-
-  validationMessage.className =
-    "ytm-tools-validation-message";
-
-  customForm.append(
-    inputWrapper,
-    startButton,
-    validationMessage,
-  );
-
-  customForm.addEventListener(
-    "submit",
-    (event) => {
-      event.preventDefault();
-
-      const minutes =
-        Number(input.value);
-
-      if (
-        !Number.isInteger(minutes) ||
-        minutes < 1 ||
-        minutes > 1440
-      ) {
-        validationMessage.textContent =
-          "Enter a whole number between 1 and 1440 minutes.";
-
-        return;
-      }
-
-      validationMessage.textContent =
-        "";
-
-      void startSleepTimer(
-        minutes,
-      );
-    },
-  );
-
-  cancelButton.addEventListener(
-    "click",
-    () => {
-      void cancelSleepTimer();
-    },
-  );
-
-  const renderStatus = (): void => {
-    const timerState =
-      getSleepTimerState();
-
-    statusCard.classList.toggle(
-      "is-active",
-      timerState.active,
-    );
-
-    cancelButton.hidden =
-      !timerState.active;
-
-    if (!timerState.active) {
-      statusLabel.textContent =
-        "Timer inactive";
-
-      countdown.textContent =
-        "--:--";
-
-      statusDescription.textContent =
-        "Choose a duration below to start the timer.";
-
+  customForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const minutes = Number(input.value);
+    if (!Number.isFinite(minutes) || minutes < 1 || minutes > 1440) {
+      validation.textContent = t("invalidMinutes");
       return;
     }
+    validation.textContent = "";
+    void startSleepTimer(minutes);
+  });
+  cancelButton.addEventListener("click", () => { void cancelSleepTimer(); });
 
-    statusLabel.textContent =
-      "Playback will stop in";
+  function render(): void {
+    const state = getSleepTimerState();
+    status.classList.toggle("is-active", state.active);
+    statusLabel.textContent = state.active ? t("timerActive") : t("timerInactive");
+    countdown.textContent = state.active ? formatCountdown(getRemainingMilliseconds()) : "00:00:00";
+    statusDescription.textContent = state.active ? t("timerActiveHelp") : t("timerInactiveHelp");
+    cancelButton.hidden = !state.active;
+  }
 
-    countdown.textContent =
-      formatRemaining(
-        getRemainingMilliseconds(),
-      );
-
-    statusDescription.textContent =
-      timerState.endAt === null
-        ? ""
-        : `Scheduled for ${new Date(
-            timerState.endAt,
-          ).toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-          })}.`;
-  };
-
-  const unsubscribe =
-    subscribeToSleepTimer(
-      renderStatus,
-    );
-
-  const removalObserver =
-    new MutationObserver(() => {
-      if (!section.isConnected) {
-        unsubscribe();
-        removalObserver.disconnect();
-      }
-    });
-
-  removalObserver.observe(
-    document.body,
-    {
-      childList: true,
-      subtree: true,
-    },
-  );
-
-  renderStatus();
-
-  section.append(
-    header,
-    statusCard,
-    presetsTitle,
-    presetGrid,
-    customTitle,
-    customForm,
-  );
-
-  return section;
+  const unsubscribe = subscribeToSleepTimer(render);
+  root.addEventListener("ytm-tools:dispose", () => {
+    unsubscribe();
+  }, { once: true });
+  root.append(header, status, presetsTitle, presets, customTitle, customForm);
+  render();
+  return root;
 }

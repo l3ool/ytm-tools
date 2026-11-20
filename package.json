@@ -1,9 +1,10 @@
 {
-  "name": "ytm-tools",
-  "version": "0.4.0",
+  "name": "ytm-pulse",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "build": "npm run typecheck && esbuild src/content.ts --bundle --format=iife --target=chrome120 --outfile=dist/content.js",
+    "test": "esbuild tests/smart-skip.test.ts --bundle --platform=node --format=cjs --outfile=.tmp/smart-skip.test.cjs && node --test .tmp/smart-skip.test.cjs",
     "watch": "esbuild src/content.ts --bundle --format=iife --target=chrome120 --outfile=dist/content.js --watch",
     "typecheck": "tsc --noEmit"
   },

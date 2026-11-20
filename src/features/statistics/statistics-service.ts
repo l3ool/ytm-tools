@@ -7,6 +7,7 @@ import type {
   ArtistStatistics,
   DailyStatistics,
   LifetimeStatistics,
+  ListeningHistoryEntry,
   MonthlyStatistics,
   SongStatistics,
   StatisticsPeriod,
@@ -19,7 +20,16 @@ import type {
 const STORAGE_KEY =
   "ytmToolsStatistics";
 
-const SCHEMA_VERSION = 1;
+const SESSION_STORAGE_PREFIX =
+  "ytmToolsStatisticsSession:";
+
+const RESET_STORAGE_KEY =
+  "ytmToolsStatisticsResetAt";
+
+const sessionStorageKey =
+  `${SESSION_STORAGE_PREFIX}${Date.now()}-${crypto.randomUUID()}`;
+
+const SCHEMA_VERSION = 3;
 
 /**
  * A track becomes a qualified play
@@ -43,13 +53,15 @@ const DETAILED_RETENTION_DAYS = 90;
  * Long-term artist rankings retain
  * only the highest-ranking artists.
  */
-const MAX_TOP_ARTISTS = 20;
+const MAX_TOP_ARTISTS = 100;
 
 /**
  * Long-term song rankings retain
  * only the top three songs.
  */
-const MAX_TOP_SONGS = 3;
+const MAX_TOP_SONGS = 100;
+
+const MAX_HISTORY_ENTRIES = 200;
 
 /**
  * Statistics are saved periodically
@@ -65,6 +77,9 @@ const events =
 let storage: StatisticsStorage =
   createEmptyStorage();
 
+const otherStorages =
+  new Map<string, StatisticsStorage>();
+
 let activeTrack:
   ActiveTrackStatistics | null = null;
 
@@ -78,6 +93,7 @@ let lastTickAt = 0;
 
 let initialized = false;
 let dirty = false;
+let resetVersion = 0;
 
 /**
  * When Smart Skip handles a track,
@@ -225,6 +241,8 @@ function createEmptyStorage():
 
     detailedDays: {},
     monthlyArchive: {},
+    dailyActivity: {},
+    recentHistory: [],
 
     lifetime:
       createEmptyLifetime(),
@@ -420,6 +438,34 @@ function sanitizeSongList(
     );
 }
 
+function sanitizeHistory(value: unknown): ListeningHistoryEntry[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((item): item is ListeningHistoryEntry =>
+      typeof item === "object" && item !== null &&
+      typeof item.id === "string" && typeof item.title === "string" &&
+      typeof item.artist === "string" && typeof item.startedAt === "number" &&
+      typeof item.endedAt === "number" && typeof item.listenedSeconds === "number" &&
+      typeof item.endReason === "string",
+    )
+    .map((item) => ({
+      id: item.id,
+      title: item.title,
+      artist: item.artist,
+      startedAt: sanitizeNumber(item.startedAt),
+      endedAt: sanitizeNumber(item.endedAt),
+      listenedSeconds: sanitizeNumber(item.listenedSeconds),
+      durationSeconds: typeof item.durationSeconds === "number" && Number.isFinite(item.durationSeconds)
+        ? Math.max(0, item.durationSeconds)
+        : null,
+      endReason: ["completed", "manual-skip", "smart-skip", "track-change", "unknown"].includes(item.endReason)
+        ? item.endReason
+        : "unknown",
+    }))
+    .sort((a, b) => b.endedAt - a.endedAt)
+    .slice(0, MAX_HISTORY_ENTRIES);
+}
+
 function sanitizeStorage(
   value: unknown,
 ): StatisticsStorage {
@@ -527,6 +573,16 @@ function sanitizeStorage(
     }
   }
 
+  if (candidate.dailyActivity && typeof candidate.dailyActivity === "object") {
+    for (const [date, seconds] of Object.entries(candidate.dailyActivity)) {
+      result.dailyActivity[date] = sanitizeNumber(seconds);
+    }
+  } else {
+    for (const [date, day] of Object.entries(result.detailedDays)) {
+      result.dailyActivity[date] = day.listeningSeconds;
+    }
+  }
+
   if (
     candidate.monthlyArchive &&
     typeof candidate.monthlyArchive ===
@@ -596,6 +652,8 @@ function sanitizeStorage(
       };
     }
   }
+
+  result.recentHistory = sanitizeHistory(candidate.recentHistory);
 
   const lifetime =
     candidate.lifetime;
@@ -680,7 +738,7 @@ async function persistStorage():
     Date.now();
 
   await chrome.storage.local.set({
-    [STORAGE_KEY]:
+    [sessionStorageKey]:
       storage,
   });
 
@@ -919,6 +977,9 @@ function addListeningTime(
   day.listeningSeconds +=
     seconds;
 
+  storage.dailyActivity[day.date] =
+    (storage.dailyActivity[day.date] ?? 0) + seconds;
+
   artist.listeningSeconds +=
     seconds;
 
@@ -1147,14 +1208,8 @@ function getCompletionRatio(
     return 0;
   }
 
-  const effectiveProgress =
-    Math.max(
-      track.listenedSeconds,
-      track.maxPositionSeconds,
-    );
-
   return (
-    effectiveProgress /
+    track.listenedSeconds /
     track.durationSeconds
   );
 }
@@ -1217,6 +1272,20 @@ function finalizeTrack(
 
     storage.lifetime
       .tracksCompleted += 1;
+  }
+
+  if (finishedTrack.listenedSeconds >= 0.5 || resolvedReason === "smart-skip") {
+    storage.recentHistory.unshift({
+      id: crypto.randomUUID(),
+      title: finishedTrack.title,
+      artist: finishedTrack.artist,
+      startedAt: finishedTrack.startedAt,
+      endedAt: Date.now(),
+      listenedSeconds: finishedTrack.listenedSeconds,
+      durationSeconds: finishedTrack.durationSeconds,
+      endReason: resolvedReason,
+    });
+    storage.recentHistory = storage.recentHistory.slice(0, MAX_HISTORY_ENTRIES);
   }
 
   if (
@@ -1761,17 +1830,88 @@ function isDateInsideRecentPeriod(
   );
 }
 
+function mergeStorageInto(
+  target: StatisticsStorage,
+  source: StatisticsStorage,
+): void {
+  target.createdAt = Math.min(target.createdAt, source.createdAt);
+  target.updatedAt = Math.max(target.updatedAt, source.updatedAt);
+  target.lastCompactionAt = Math.max(target.lastCompactionAt, source.lastCompactionAt);
+
+  for (const [dateKey, sourceDay] of Object.entries(source.detailedDays)) {
+    const day = target.detailedDays[dateKey] ?? createEmptyDay(dateKey);
+    day.listeningSeconds += sourceDay.listeningSeconds;
+    day.tracksStarted += sourceDay.tracksStarted;
+    day.tracksPlayed += sourceDay.tracksPlayed;
+    day.tracksCompleted += sourceDay.tracksCompleted;
+    day.manualSkips += sourceDay.manualSkips;
+    day.smartSkips += sourceDay.smartSkips;
+
+    for (const [key, item] of Object.entries(sourceDay.artists)) {
+      const current = day.artists[key] ?? { artist: item.artist, listeningSeconds: 0, playCount: 0 };
+      current.listeningSeconds += item.listeningSeconds;
+      current.playCount += item.playCount;
+      day.artists[key] = current;
+    }
+    for (const [key, item] of Object.entries(sourceDay.songs)) {
+      const current = day.songs[key] ?? { title: item.title, artist: item.artist, listeningSeconds: 0, playCount: 0 };
+      current.listeningSeconds += item.listeningSeconds;
+      current.playCount += item.playCount;
+      day.songs[key] = current;
+    }
+    target.detailedDays[dateKey] = day;
+  }
+
+  for (const [monthKey, sourceMonth] of Object.entries(source.monthlyArchive)) {
+    const month = target.monthlyArchive[monthKey] ?? createEmptyMonth(monthKey);
+    month.listeningSeconds += sourceMonth.listeningSeconds;
+    month.tracksStarted += sourceMonth.tracksStarted;
+    month.tracksPlayed += sourceMonth.tracksPlayed;
+    month.tracksCompleted += sourceMonth.tracksCompleted;
+    month.manualSkips += sourceMonth.manualSkips;
+    month.smartSkips += sourceMonth.smartSkips;
+    month.topArtists = mergeArtistRankings(month.topArtists, sourceMonth.topArtists);
+    month.topSongs = mergeSongRankings(month.topSongs, sourceMonth.topSongs);
+    target.monthlyArchive[monthKey] = month;
+  }
+
+  for (const [date, seconds] of Object.entries(source.dailyActivity)) {
+    target.dailyActivity[date] = (target.dailyActivity[date] ?? 0) + seconds;
+  }
+
+  const history = new Map<string, ListeningHistoryEntry>();
+  for (const entry of [...target.recentHistory, ...source.recentHistory]) history.set(entry.id, entry);
+  target.recentHistory = [...history.values()]
+    .sort((a, b) => b.endedAt - a.endedAt)
+    .slice(0, MAX_HISTORY_ENTRIES);
+
+  target.lifetime.listeningSeconds += source.lifetime.listeningSeconds;
+  target.lifetime.tracksStarted += source.lifetime.tracksStarted;
+  target.lifetime.tracksPlayed += source.lifetime.tracksPlayed;
+  target.lifetime.tracksCompleted += source.lifetime.tracksCompleted;
+  target.lifetime.manualSkips += source.lifetime.manualSkips;
+  target.lifetime.smartSkips += source.lifetime.smartSkips;
+  target.lifetime.topArtists = mergeArtistRankings(target.lifetime.topArtists, source.lifetime.topArtists);
+  target.lifetime.topSongs = mergeSongRankings(target.lifetime.topSongs, source.lifetime.topSongs);
+}
+
+function getAllStorages(): StatisticsStorage[] {
+  return [storage, ...otherStorages.values()];
+}
+
 export async function loadStatistics():
   Promise<StatisticsStorage> {
   const result =
-    await chrome.storage.local.get(
-      STORAGE_KEY,
-    );
+    await chrome.storage.local.get(null);
 
-  storage =
-    sanitizeStorage(
-      result[STORAGE_KEY],
-    );
+  storage = createEmptyStorage();
+  otherStorages.clear();
+  resetVersion = typeof result[RESET_STORAGE_KEY] === "number" ? result[RESET_STORAGE_KEY] : 0;
+  for (const [key, value] of Object.entries(result)) {
+    if (key === STORAGE_KEY || key.startsWith(SESSION_STORAGE_PREFIX)) {
+      otherStorages.set(key, sanitizeStorage(value));
+    }
+  }
 
   compactOldDailyData();
 
@@ -1784,9 +1924,41 @@ export async function loadStatistics():
 
 export function getStatisticsStorage():
   StatisticsStorage {
-  return structuredClone(
-    storage,
-  );
+  const merged = createEmptyStorage();
+  for (const item of getAllStorages()) mergeStorageInto(merged, item);
+  return structuredClone(merged);
+}
+
+export function getListeningHistory(limit = 50): ListeningHistoryEntry[] {
+  const entries = new Map<string, ListeningHistoryEntry>();
+  for (const item of getAllStorages()) {
+    for (const entry of item.recentHistory) entries.set(entry.id, entry);
+  }
+  return [...entries.values()]
+    .sort((a, b) => b.endedAt - a.endedAt)
+    .slice(0, Math.max(0, limit))
+    .map((entry) => ({ ...entry }));
+}
+
+export function getDailyListeningActivity(year: number): Record<string, number> {
+  const activity: Record<string, number> = {};
+  const prefix = `${year}-`;
+  for (const item of getAllStorages()) {
+    for (const [date, seconds] of Object.entries(item.dailyActivity)) {
+      if (date.startsWith(prefix)) activity[date] = (activity[date] ?? 0) + seconds;
+    }
+  }
+  return activity;
+}
+
+export function getAvailableStatisticsYears(): number[] {
+  const years = new Set<number>([new Date().getFullYear()]);
+  for (const item of getAllStorages()) {
+    for (const date of Object.keys(item.dailyActivity)) years.add(Number(date.slice(0, 4)));
+    for (const date of Object.keys(item.detailedDays)) years.add(Number(date.slice(0, 4)));
+    for (const month of Object.keys(item.monthlyArchive)) years.add(Number(month.slice(0, 4)));
+  }
+  return [...years].filter(Number.isFinite).sort((a, b) => b - a);
 }
 
 export function getStatisticsSummary(
@@ -1798,28 +1970,9 @@ export function getStatisticsSummary(
   const summary =
     createEmptySummary();
 
-  for (
-    const day
-    of Object.values(
-      storage.detailedDays,
-    )
-  ) {
-    addDayToSummary(
-      summary,
-      day,
-    );
-  }
-
-  for (
-    const month
-    of Object.values(
-      storage.monthlyArchive,
-    )
-  ) {
-    addMonthToSummary(
-      summary,
-      month,
-    );
+  for (const item of getAllStorages()) {
+    for (const day of Object.values(item.detailedDays)) addDayToSummary(summary, day);
+    for (const month of Object.values(item.monthlyArchive)) addMonthToSummary(summary, month);
   }
 
   return finishSummary(
@@ -1833,16 +1986,9 @@ export function getStatisticsSummary(
   if (
     period === "today"
   ) {
-    const today =
-      storage.detailedDays[
-        getLocalDateKey()
-      ];
-
-    if (today) {
-      addDayToSummary(
-        summary,
-        today,
-      );
+    for (const item of getAllStorages()) {
+      const today = item.detailedDays[getLocalDateKey()];
+      if (today) addDayToSummary(summary, today);
     }
 
     return finishSummary(
@@ -1859,25 +2005,9 @@ export function getStatisticsSummary(
         ? 7
         : 30;
 
-    for (
-      const [
-        dateKey,
-        day,
-      ]
-      of Object.entries(
-        storage.detailedDays,
-      )
-    ) {
-      if (
-        isDateInsideRecentPeriod(
-          dateKey,
-          numberOfDays,
-        )
-      ) {
-        addDayToSummary(
-          summary,
-          day,
-        );
+    for (const item of getAllStorages()) {
+      for (const [dateKey, day] of Object.entries(item.detailedDays)) {
+        if (isDateInsideRecentPeriod(dateKey, numberOfDays)) addDayToSummary(summary, day);
       }
     }
 
@@ -1894,45 +2024,12 @@ export function getStatisticsSummary(
       new Date().getFullYear(),
     );
 
-  for (
-    const [
-      dateKey,
-      day,
-    ]
-    of Object.entries(
-      storage.detailedDays,
-    )
-  ) {
-    if (
-      dateKey.startsWith(
-        `${currentYear}-`,
-      )
-    ) {
-      addDayToSummary(
-        summary,
-        day,
-      );
+  for (const item of getAllStorages()) {
+    for (const [dateKey, day] of Object.entries(item.detailedDays)) {
+      if (dateKey.startsWith(`${currentYear}-`)) addDayToSummary(summary, day);
     }
-  }
-
-  for (
-    const [
-      monthKey,
-      month,
-    ]
-    of Object.entries(
-      storage.monthlyArchive,
-    )
-  ) {
-    if (
-      monthKey.startsWith(
-        `${currentYear}-`,
-      )
-    ) {
-      addMonthToSummary(
-        summary,
-        month,
-      );
+    for (const [monthKey, month] of Object.entries(item.monthlyArchive)) {
+      if (monthKey.startsWith(`${currentYear}-`)) addMonthToSummary(summary, month);
     }
   }
 
@@ -1959,6 +2056,41 @@ export function recordSmartSkip():
   );
 }
 
+export function exportStatisticsBackup(): string {
+  return JSON.stringify({
+    format: "ytm-pulse-statistics",
+    exportedAt: new Date().toISOString(),
+    data: getStatisticsStorage(),
+  }, null, 2);
+}
+
+export async function importStatisticsBackup(value: unknown): Promise<void> {
+  if (typeof value !== "object" || value === null) throw new Error("Invalid backup");
+  const envelope = value as { format?: unknown; data?: unknown };
+  if (
+    envelope.format !== "ytm-pulse-statistics" && envelope.format !== "ytm-tools-statistics" ||
+    typeof envelope.data !== "object" || envelope.data === null
+  ) {
+    throw new Error("Invalid backup");
+  }
+  const candidate = envelope.data as Partial<StatisticsStorage>;
+  if (typeof candidate.detailedDays !== "object" || typeof candidate.monthlyArchive !== "object") {
+    throw new Error("Invalid backup");
+  }
+  const imported = sanitizeStorage(envelope.data);
+  const nextResetVersion = Math.max(Date.now(), resetVersion + 1);
+  const all = await chrome.storage.local.get(null);
+  const keys = Object.keys(all).filter((key) => key === STORAGE_KEY || key.startsWith(SESSION_STORAGE_PREFIX));
+  if (keys.length > 0) await chrome.storage.local.remove(keys);
+  await chrome.storage.local.set({ [STORAGE_KEY]: imported, [RESET_STORAGE_KEY]: nextResetVersion });
+  storage = createEmptyStorage();
+  otherStorages.clear();
+  otherStorages.set(STORAGE_KEY, imported);
+  dirty = false;
+  resetVersion = nextResetVersion;
+  emitUpdate("loaded");
+}
+
 export async function clearStatistics():
   Promise<void> {
   storage =
@@ -1974,9 +2106,12 @@ export async function clearStatistics():
 
   dirty = false;
 
-  await chrome.storage.local.remove(
-    STORAGE_KEY,
-  );
+  otherStorages.clear();
+  const all = await chrome.storage.local.get(null);
+  const keys = Object.keys(all).filter((key) => key === STORAGE_KEY || key.startsWith(SESSION_STORAGE_PREFIX));
+  if (keys.length > 0) await chrome.storage.local.remove(keys);
+  resetVersion = Math.max(Date.now(), resetVersion + 1);
+  await chrome.storage.local.set({ [RESET_STORAGE_KEY]: resetVersion });
 
   emitUpdate(
     "cleared",
@@ -2028,6 +2163,29 @@ export async function initializeStatistics():
       void persistStorage();
     },
   );
+
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName !== "local") return;
+    let changed = false;
+    for (const [key, change] of Object.entries(changes)) {
+      if (key === RESET_STORAGE_KEY && typeof change.newValue === "number" && change.newValue > resetVersion) {
+        resetVersion = change.newValue;
+        storage = createEmptyStorage();
+        activeTrack = null;
+        smartSkippedSignature = null;
+        lastTickAt = performance.now();
+        dirty = false;
+        changed = true;
+        continue;
+      }
+      if (key === sessionStorageKey) continue;
+      if (key !== STORAGE_KEY && !key.startsWith(SESSION_STORAGE_PREFIX)) continue;
+      if (change.newValue === undefined) otherStorages.delete(key);
+      else otherStorages.set(key, sanitizeStorage(change.newValue));
+      changed = true;
+    }
+    if (changed) emitUpdate("loaded");
+  });
 
   inspectPlayback();
 }

@@ -12,6 +12,17 @@ export type TrackEndReason =
   | "track-change"
   | "unknown";
 
+export interface ListeningHistoryEntry {
+  id: string;
+  title: string;
+  artist: string;
+  startedAt: number;
+  endedAt: number;
+  listenedSeconds: number;
+  durationSeconds: number | null;
+  endReason: TrackEndReason;
+}
+
 export interface ArtistStatistics {
   /**
    * Original display name.
@@ -112,12 +123,12 @@ export interface MonthlyStatistics {
   smartSkips: number;
 
   /**
-   * Only a compact long-term ranking is stored.
+   * A compact long-term ranking is stored.
    */
   topArtists: ArtistStatistics[];
 
   /**
-   * Only the three best songs are stored.
+   * A compact long-term ranking is stored.
    */
   topSongs: SongStatistics[];
 }
@@ -138,7 +149,7 @@ export interface LifetimeStatistics {
   topArtists: ArtistStatistics[];
 
   /**
-   * Compact all-time top three.
+   * Compact all-time song ranking.
    */
   topSongs: SongStatistics[];
 }
@@ -163,6 +174,12 @@ export interface StatisticsStorage {
     string,
     MonthlyStatistics
   >;
+
+  /** Long-term daily listening totals used by the yearly activity map. */
+  dailyActivity: Record<string, number>;
+
+  /** Most recent qualified plays, newest first. */
+  recentHistory: ListeningHistoryEntry[];
 
   lifetime: LifetimeStatistics;
 

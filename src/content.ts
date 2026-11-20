@@ -2,6 +2,9 @@ import {
   waitForBody,
 } from "./core/dom";
 
+import { setLocalePreference } from "./core/i18n";
+import { loadSettings } from "./core/settings";
+
 import {
   initializeSleepTimer,
 } from "./features/sleep-timer/sleep-timer-service";
@@ -21,6 +24,9 @@ import {
 async function boot(): Promise<void> {
   await waitForBody();
 
+  const settings = await loadSettings();
+  setLocalePreference(settings.language);
+
   await initializeSleepTimer();
 
   /*
@@ -34,7 +40,7 @@ async function boot(): Promise<void> {
   await mountToolsPanel();
 
   console.info(
-    "[YTM Tools] Started.",
+    "[YTM Pulse] Started.",
   );
 }
 
