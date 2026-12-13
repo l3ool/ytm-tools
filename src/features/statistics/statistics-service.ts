@@ -89,19 +89,11 @@ let monitorIntervalId:
 let saveIntervalId:
   number | null = null;
 
-let lastTickAt = 0;
-
 let initialized = false;
 let dirty = false;
 let resetVersion = 0;
 
-/**
- * When Smart Skip handles a track,
- * this signature prevents it from also
- * being counted as a manual skip.
- */
-let smartSkippedSignature:
-  string | null = null;
+type PlaybackEnd = "changed" | "ended" | "smart-skip";
 
 function normalizeText(
   value: string,
@@ -1109,13 +1101,9 @@ function createTrackSignature(
 function getCurrentTrackData(): {
   title: string;
   artist: string;
-  durationSeconds: number | null;
 } | null {
   const metadata =
     navigator.mediaSession.metadata;
-
-  const media =
-    getMediaElement();
 
   const title =
     metadata?.title?.trim() ?? "";
@@ -1127,16 +1115,6 @@ function getCurrentTrackData(): {
     return null;
   }
 
-  const duration =
-    media?.duration;
-
-  const durationSeconds =
-    typeof duration === "number" &&
-    Number.isFinite(duration) &&
-    duration > 0
-      ? duration
-      : null;
-
   return {
     title:
       title ||
@@ -1145,16 +1123,14 @@ function getCurrentTrackData(): {
     artist:
       artist ||
       "Unknown artist",
-
-    durationSeconds,
   };
 }
 
 function startTrack(
   title: string,
   artist: string,
-  durationSeconds:
-    number | null,
+  media: HTMLMediaElement,
+  now: number,
 ): void {
     const signature =
       createTrackSignature(
@@ -1168,9 +1144,11 @@ function startTrack(
     title,
     artist,
 
-    durationSeconds,
-
-    maxPositionSeconds: 0,
+    durationSeconds: null,
+    media,
+    lastPositionSeconds: media.currentTime,
+    lastSampleAt: now,
+    playedSeconds: 0,
 
     startedAt:
       Date.now(),
@@ -1187,9 +1165,6 @@ function startTrack(
 
   storage.lifetime
     .tracksStarted += 1;
-
-  smartSkippedSignature =
-    null;
 
   markDirty();
 
@@ -1209,18 +1184,16 @@ function getCompletionRatio(
   }
 
   return (
-    track.listenedSeconds /
+    track.playedSeconds /
     track.durationSeconds
   );
 }
 
 function determineEndReason(
   track: ActiveTrackStatistics,
+  end: PlaybackEnd,
 ): TrackEndReason {
-  if (
-    smartSkippedSignature ===
-    track.signature
-  ) {
+  if (end === "smart-skip") {
     return "smart-skip";
   }
 
@@ -1240,11 +1213,11 @@ function determineEndReason(
     return "unknown";
   }
 
-  return "manual-skip";
+  return end === "ended" ? "track-change" : "manual-skip";
 }
 
 function finalizeTrack(
-  reason?: TrackEndReason,
+  end: PlaybackEnd = "changed",
 ): void {
   if (!activeTrack) {
     return;
@@ -1255,11 +1228,7 @@ function finalizeTrack(
 
   activeTrack = null;
 
-  const resolvedReason =
-    reason ??
-    determineEndReason(
-      finishedTrack,
-    );
+  const resolvedReason = determineEndReason(finishedTrack, end);
 
   const day =
     getOrCreateDay();
@@ -1308,9 +1277,6 @@ function finalizeTrack(
       .smartSkips += 1;
   }
 
-  smartSkippedSignature =
-    null;
-
   markDirty();
 
   emitUpdate(
@@ -1323,133 +1289,72 @@ function finalizeTrack(
   void persistStorage();
 }
 
+function samplePlayback(track: ActiveTrackStatistics, now: number): void {
+  const { media } = track;
+  const progress = media.currentTime - track.lastPositionSeconds;
+  const elapsed = (now - track.lastSampleAt) / 1000;
+  track.lastPositionSeconds = media.currentTime;
+  track.lastSampleAt = now;
+
+  const rate = media.playbackRate;
+  if (media.seeking || rate <= 0 || elapsed <= 0 || progress <= 0) return;
+
+  // A discontinuity can occur when YouTube replaces the source between samples.
+  if (progress > elapsed * rate + 0.25) return;
+
+  if (Number.isFinite(media.duration) && media.duration > 0) {
+    track.durationSeconds = media.duration;
+  }
+  track.playedSeconds += progress;
+  addListeningTime(track, Math.min(progress / rate, elapsed));
+  if (!track.playRegistered && track.listenedSeconds >= QUALIFIED_PLAY_SECONDS) {
+    registerQualifiedPlay(track);
+  }
+  emitUpdate("listening-time");
+}
+
 function inspectPlayback(): void {
-  const now =
-    performance.now();
-
-  if (lastTickAt === 0) {
-    lastTickAt = now;
+  // The title can already describe the next song as the previous media ends.
+  if (activeTrack?.media.ended) {
+    samplePlayback(activeTrack, performance.now());
+    finalizeTrack("ended");
   }
 
-  const elapsedSeconds =
-    Math.min(
-      Math.max(
-        (
-          now -
-          lastTickAt
-        ) / 1000,
-        0,
-      ),
-      2,
-    );
-
-  lastTickAt = now;
-
-  const current =
-    getCurrentTrackData();
-
-  if (!current) {
-    return;
-  }
-
-  const signature =
-    createTrackSignature(
-      current.title,
-      current.artist,
-    );
-
+  const now = performance.now();
+  const current = getCurrentTrackData();
   const media = getMediaElement();
+  if (!current || !media) return;
 
-  const restartedSameTrack =
-    activeTrack !== null &&
-    activeTrack.signature ===
-      signature &&
-    activeTrack.maxPositionSeconds >
-      QUALIFIED_PLAY_SECONDS &&
-    media !== null &&
-    media.currentTime < 2;
-
-  if (
-    activeTrack &&
-    (
-      activeTrack.signature !==
-        signature ||
-      restartedSameTrack
-    )
-  ) {
-    finalizeTrack();
+  const signature = createTrackSignature(current.title, current.artist);
+  if (activeTrack) {
+    const samePlayback = activeTrack.signature === signature && activeTrack.media === media;
+    const restarted = !media.seeking && media.currentTime < 2 &&
+      activeTrack.lastPositionSeconds > QUALIFIED_PLAY_SECONDS;
+    if (!samePlayback || restarted) {
+      finalizeTrack();
+    } else {
+      samplePlayback(activeTrack, now);
+      return;
+    }
   }
 
-  if (!activeTrack) {
-    startTrack(
-      current.title,
-      current.artist,
-      current.durationSeconds,
-    );
-  }
+  if (!media.ended) startTrack(current.title, current.artist, media, now);
+}
 
-  if (!activeTrack) {
-    return;
-  }
+function resetPositionAfterSeek(event: Event): void {
+  if (!activeTrack || event.target !== activeTrack.media) return;
+  activeTrack.lastPositionSeconds = activeTrack.media.currentTime;
+  activeTrack.lastSampleAt = performance.now();
+}
 
-  /**
-   * Duration can become available
-   * shortly after the track starts.
-   */
-  if (
-    activeTrack.durationSeconds ===
-      null &&
-    current.durationSeconds !== null
-  ) {
-    activeTrack.durationSeconds =
-      current.durationSeconds;
-  }
+function finishEndedPlayback(event: Event): void {
+  if (!activeTrack || event.target !== activeTrack.media) return;
+  samplePlayback(activeTrack, performance.now());
+  finalizeTrack("ended");
+}
 
-  if (!media) {
-    return;
-  }
-
-  if (
-    Number.isFinite(
-      media.currentTime,
-    ) &&
-    media.currentTime >= 0
-  ) {
-    activeTrack.maxPositionSeconds =
-      Math.max(
-        activeTrack
-          .maxPositionSeconds,
-
-        media.currentTime,
-      );
-  }
-
-  if (
-    media.paused ||
-    media.ended ||
-    media.readyState < 2
-  ) {
-    return;
-  }
-
-  addListeningTime(
-    activeTrack,
-    elapsedSeconds,
-  );
-
-  if (
-    !activeTrack.playRegistered &&
-    activeTrack.listenedSeconds >=
-      QUALIFIED_PLAY_SECONDS
-  ) {
-    registerQualifiedPlay(
-      activeTrack,
-    );
-  }
-
-  emitUpdate(
-    "listening-time",
-  );
+function inspectOnPlaying(event: Event): void {
+  if (event.target === getMediaElement()) inspectPlayback();
 }
 
 function mergeArtistRankings(
@@ -2044,16 +1949,7 @@ export function getStatisticsSummary(
  */
 export function recordSmartSkip():
   void {
-  if (!activeTrack) {
-    return;
-  }
-
-  smartSkippedSignature =
-    activeTrack.signature;
-
-  finalizeTrack(
-    "smart-skip",
-  );
+  finalizeTrack("smart-skip");
 }
 
 export function exportStatisticsBackup(): string {
@@ -2098,12 +1994,6 @@ export async function clearStatistics():
 
   activeTrack = null;
 
-  smartSkippedSignature =
-    null;
-
-  lastTickAt =
-    performance.now();
-
   dirty = false;
 
   otherStorages.clear();
@@ -2128,8 +2018,11 @@ export async function initializeStatistics():
 
   await loadStatistics();
 
-  lastTickAt =
-    performance.now();
+  // Capture events from the current media element before the player advances.
+  document.addEventListener("ended", finishEndedPlayback, true);
+  document.addEventListener("playing", inspectOnPlaying, true);
+  document.addEventListener("seeking", resetPositionAfterSeek, true);
+  document.addEventListener("seeked", resetPositionAfterSeek, true);
 
   monitorIntervalId =
     window.setInterval(
@@ -2172,8 +2065,6 @@ export async function initializeStatistics():
         resetVersion = change.newValue;
         storage = createEmptyStorage();
         activeTrack = null;
-        smartSkippedSignature = null;
-        lastTickAt = performance.now();
         dirty = false;
         changed = true;
         continue;

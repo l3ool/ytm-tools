@@ -196,11 +196,10 @@ export interface ActiveTrackStatistics {
 
   durationSeconds: number | null;
 
-  /**
-   * Highest playback position observed
-   * during this track.
-   */
-  maxPositionSeconds: number;
+  media: HTMLMediaElement;
+  lastPositionSeconds: number;
+  lastSampleAt: number;
+  playedSeconds: number;
 
   /**
    * Unix timestamp when the track
